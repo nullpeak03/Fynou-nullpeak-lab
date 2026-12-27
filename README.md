@@ -16,5 +16,6 @@ npm run dev
 
 ```bash
 npm run typecheck
+npm run test:physics
 npm run build
 ```
