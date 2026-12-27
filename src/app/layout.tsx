@@ -1,30 +1,40 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SwRegister from "@/components/SwRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FYNOU — Grade 12 Physics Simulations",
-  description:
-    "Curriculum-mapped interactive simulations for NEB Grade 12 Physics (Nepal): manipulate variables, watch formulas live.",
+  title: "FYNOU — Rotational Dynamics",
+  description: "Interactive, curriculum-mapped physics simulations for Grade 12 Physics.",
   manifest: "/manifest.webmanifest",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
-        <SwRegister />
-        <header className="site-header">
-          <Link className="brand" href="/">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon.svg" alt="" width={30} height={30} />
+        <header className="topbar">
+          <Link className="brand" href="/" aria-label="FYNOU home">
+            <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
             <span>FYNOU</span>
           </Link>
-          <span className="phase-tag">Grade 12 Physics · Phase 1 prototypes</span>
+          <nav className="nav-links" aria-label="Main navigation">
+            <Link href="/simulations">Simulations</Link>
+            <Link href="/curriculum">Curriculum</Link>
+            <Link href="/resources">Resources</Link>
+            <Link href="/about">About</Link>
+          </nav>
+          <Link className="nav-cta" href="/simulations">Explore physics</Link>
         </header>
         {children}
-        <footer>FYNOU — interactive simulations mapped to the NEB Grade 12 Physics syllabus. Works offline after first visit.</footer>
+        <footer className="footer">
+          <Link className="brand footer-brand" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><span>FYNOU</span></Link>
+          <p>Interactive physics for curious minds.</p>
+          <nav aria-label="Footer navigation">
+            <Link href="/about">About</Link>
+            <Link href="/resources">Resources</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
+        </footer>
       </body>
     </html>
   );
