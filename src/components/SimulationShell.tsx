@@ -8,9 +8,12 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { DEMO_DEFS, type SimulationDef } from "@/lib/simulation-defs";
+import { SIM_DEFS, type SimulationDef } from "@/lib/simulation-defs";
+
+const ThreeSkaterStage = dynamic(() => import("./ThreeSkaterStage"), { ssr: false });
 
 type Params = Record<string, number>;
 
@@ -26,7 +29,7 @@ function clampToDef(def: SimulationDef, raw: Partial<Params>): Params {
 }
 
 export default function SimulationShell({ number, title }: { number: string; title: string }) {
-  const def = DEMO_DEFS[number];
+  const def = SIM_DEFS[number];
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const paramsRef = useRef<Params>({});
@@ -123,6 +126,38 @@ export default function SimulationShell({ number, title }: { number: string; tit
       ctx.moveTo(px, py);
       ctx.lineTo(px + tx * len, py + ty * len);
       ctx.stroke();
+      // Swept arc (recent angular displacement) + ghost inner point (r/2, same ω).
+      ctx.strokeStyle = "#9db8d6";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rPx, a - 1.1, a);
+      ctx.stroke();
+      const gx = cx + (rPx / 2) * Math.cos(a);
+      const gy = cy + (rPx / 2) * Math.sin(a);
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx + tx * len * 0.5, gy + ty * len * 0.5);
+      ctx.stroke();
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.arc(gx, gy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      // Centripetal arrow: point -> centre.
+      const ac = (p.radius_m ?? 0) * (p.omega_rad_s ?? 0) ** 2;
+      const clen = Math.min(80, 18 + ac * 1.6);
+      const ux = (cx - px) / Math.max(1, rPx);
+      const uy = (cy - py) / Math.max(1, rPx);
+      ctx.strokeStyle = "#f87171";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + ux * clen, py + uy * clen);
+      ctx.stroke();
+      ctx.fillStyle = "#f87171";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.fillText(`a_c=${ac.toFixed(2)} m/s²`, px + ux * clen + 6, py + uy * clen);
       ctx.fillStyle = "#38bdf8";
       ctx.beginPath();
       ctx.arc(px, py, 7, 0, Math.PI * 2);
@@ -196,9 +231,20 @@ export default function SimulationShell({ number, title }: { number: string; tit
     <div className={`sim-root${presentation ? " presentation" : ""}`} ref={rootRef}>
       <div className="sim-grid">
         <section>
-          <div className="stage-wrap">
-            <canvas ref={canvasRef} aria-label={`${title} simulation stage`} />
-          </div>
+          {def.renderer === "three" ? (
+            <div className="stage-wrap three-stage">
+              <ThreeSkaterStage
+                omega={def.stageData?.(params, outputs).omega ?? 0}
+                extension={def.stageData?.(params, outputs).extension ?? 0}
+                playing={playing}
+              />
+            </div>
+          ) : (
+            <div className="stage-wrap">
+              <canvas ref={canvasRef} aria-label={`${title} simulation stage`} />
+            </div>
+          )}
+          {def.stageNote ? <p className="hint">{def.stageNote}</p> : null}
           <div className="toolbar">
             <button type="button" onClick={() => setPlaying((v) => !v)}>
               {playing ? "⏸ Pause" : "▶ Play"}
@@ -259,6 +305,7 @@ export default function SimulationShell({ number, title }: { number: string; tit
           <div className="panel">
             <h3>Formula companion</h3>
             <div className="formula" dangerouslySetInnerHTML={{ __html: formulaHtml }} />
+            <p className="hint" style={{ marginBottom: 0 }}>Textbook basis: {def.sourceRef}</p>
           </div>
 
           {currentStep ? (

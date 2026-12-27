@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <img src="/icon.svg" alt="" width={30} height={30} />
             <span>FYNOU</span>
           </Link>
-          <span className="phase-tag">Grade 12 Physics · Phase 0 template</span>
+          <span className="phase-tag">Grade 12 Physics · Phase 1 prototypes</span>
         </header>
         {children}
         <footer>FYNOU — interactive simulations mapped to the NEB Grade 12 Physics syllabus. Works offline after first visit.</footer>

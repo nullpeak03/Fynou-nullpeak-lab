@@ -19,8 +19,9 @@ export default function HomePage() {
           <span className="stat"><b>{TOTAL_SIMULATIONS}</b> simulations planned</span>
         </div>
         <p className="hint">
-          Phase 0 template proof is live at subtopic 1.1.1 (Relation between linear
-          and angular kinematics). Remaining Unit One simulations arrive in Phase 1–2.
+          Phase 1 prototypes are live at subtopics 1.1.1 (Relation between linear
+          and angular kinematics) and 1.7.3 (Conservation of angular momentum, 3D).
+          Remaining Unit One simulations arrive in Phase 2.
         </p>
       </section>
 

@@ -45,5 +45,6 @@ a physical laboratory.
 
 ## Status
 
-Documentation phase (this set). Next: `PLAN.md` Phase 0 — foundation
-scaffold, then two prototype simulations for review before mass production.
+Phase 0 foundation complete; Phase 1 prototypes built (1.1.1 linear/angular
+kinematics, 1.7.3 conservation of angular momentum in 3D) and **pending owner
+review** before mass-producing the remaining Unit One simulations (Phase 2).

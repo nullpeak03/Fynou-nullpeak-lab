@@ -5,7 +5,7 @@ Canonical detail: [`../PLAN.md`](../PLAN.md) (approved). Summary:
 | Phase | Deliverable | Exit criterion |
 |---|---|---|
 | 0 Foundation | Next.js/TS scaffold (repo: `nullpeak03/Fynou-nullpeak-lab`); Neon created via MCP + schema + Unit One seed from `data/curriculum.yml`; PWA cache-on-visit shell; navigation UI; template v1 (controls, KaTeX, guided player, presentation mode, share links); branding from blueprint navy/cyan | Empty-template sim runs online + offline with share link |
-| 1 Prototypes | `1.1.1` linear↔angular kinematics (3D) and `1.7.3` conservation of angular momentum (ice-skater) | **Owner review**; template frozen; **Vercel connected after Unit 1 Chapter 1 completes** (Phase 2) |
+| 1 Prototypes | `1.1.1` linear↔angular kinematics (Canvas 2D disc) and `1.7.3` conservation of angular momentum (Three.js rotating chair with weights, CDC Fig. 1.14) — **built, owner review pending** | **Owner review**; template frozen; **Vercel connected after Unit 1 Chapter 1 completes** (Phase 2) |
 | 2 Unit One (31) | Rotational → Periodic → Fluids, textbook-validated per sim | All 31 pass §04 checklist; deployed per chapter |
 | 3 Unit Two (20) | First/Second Law, P–V processes, engines/refrigerators | Same checklist |
 | 4 Unit Three (45) | Waves, pipes/strings, interference, diffraction, polarisation | Same checklist |
