@@ -42,6 +42,7 @@ export default function SimulationShell({ number, title }: { number: string; tit
   const [linkNote, setLinkNote] = useState("");
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [shareStateReady, setShareStateReady] = useState(false);
 
   // Initialise state from shareable URL params (Phase 0: window only, no SSR suspense).
   useEffect(() => {
@@ -50,9 +51,13 @@ export default function SimulationShell({ number, title }: { number: string; tit
     const raw: Partial<Params> = {};
     for (const p of def.params) {
       const v = qs.get(p.key);
-      if (v !== null) raw[p.key] = Number.parseFloat(v);
+      if (v !== null) {
+        const parsed = Number.parseFloat(v);
+        if (Number.isFinite(parsed)) raw[p.key] = parsed;
+      }
     }
     if (Object.keys(raw).length) setParams(clampToDef(def, raw));
+    setShareStateReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def]);
 
@@ -63,14 +68,14 @@ export default function SimulationShell({ number, title }: { number: string; tit
 
   // Reflect non-default params into the URL so links are shareable.
   useEffect(() => {
-    if (!def) return;
+    if (!def || !shareStateReady) return;
     const qs = new URLSearchParams();
     for (const p of def.params) {
       if (params[p.key] !== p.default) qs.set(p.key, String(params[p.key]));
     }
     const q = qs.toString();
     window.history.replaceState(null, "", q ? `${window.location.pathname}?${q}` : window.location.pathname);
-  }, [def, params]);
+  }, [def, params, shareStateReady]);
 
   // Demo stage (Phase 0): rotating point — replaced by real sims in Phase 1.
   useEffect(() => {
@@ -173,6 +178,169 @@ export default function SimulationShell({ number, title }: { number: string; tit
     return () => cancelAnimationFrame(raf);
   }, [def, number, playing]);
 
+  // Chapter 1 generic 2D stages for the remaining rotational-motion simulations.
+  useEffect(() => {
+    if (!def || def.renderer !== "canvas2d" || number === "1.1.1") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let raf = 0;
+    let last = performance.now();
+
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const p = paramsRef.current;
+      if (playing) angleRef.current += dt * (number === "1.7.1" ? (p.omega_rad_s ?? 0) : 1.5);
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.strokeStyle = "#1e3a5c";
+      ctx.fillStyle = "#9db8d6";
+      ctx.font = "14px system-ui, sans-serif";
+
+      if (number === "1.3.1") {
+        const k = Math.sqrt((p.inertia_kgm2 ?? 0.01) / (p.mass_kg ?? 1));
+        const r = Math.min(w, h) * 0.18 * Math.min(1.8, k);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(cx + r, cy, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + r, cy);
+        ctx.stroke();
+        ctx.fillStyle = "#9db8d6";
+        ctx.fillText(`K = ${k.toFixed(3)} m`, cx - 45, cy + r + 30);
+      } else if (number === "1.4.1") {
+        const endAxis = (p.axis_mode ?? 0) >= 0.5;
+        const rodLength = Math.min(w * 0.7, h * 0.65);
+        const pivotX = endAxis ? cx - rodLength / 2 : cx;
+        ctx.save();
+        ctx.translate(pivotX, cy);
+        ctx.rotate(angleRef.current * 0.25);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 12;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(endAxis ? rodLength : rodLength / 2, 0);
+        if (!endAxis) {
+          ctx.moveTo(0, 0);
+          ctx.lineTo(-rodLength / 2, 0);
+        }
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#f87171";
+        ctx.beginPath();
+        ctx.arc(pivotX, cy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#9db8d6";
+        ctx.fillText(endAxis ? "Axis at one end" : "Axis through centre", cx - 65, cy + rodLength / 2 + 32);
+      } else {
+        const radius = Math.min(w, h) * 0.28;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angleRef.current);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-radius, 0);
+        ctx.lineTo(radius, 0);
+        ctx.stroke();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(radius, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = "#9db8d6";
+
+        if (number === "2.3.3") {
+          const length = Math.min(h * 0.45, w * 0.32);
+          const angle = (p.angle_deg ?? 5) * Math.PI / 180 * Math.sin(angleRef.current);
+          const bx = cx + length * Math.sin(angle);
+          const by = cy - length * Math.cos(angle) + h * 0.18;
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = "#1e3a5c";
+          ctx.beginPath();
+          ctx.arc(cx, cy - length + h * 0.18, 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - length + h * 0.18);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(bx, by, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#9db8d6";
+          ctx.fillText(`θ = ${(angle * 180 / Math.PI).toFixed(1)}°`, cx - 40, h - 18);
+        } else if (number === "2.1.1") {
+          const y = (p.amplitude_m ?? 0) * Math.sin((p.omega_rad_s ?? 0) * (p.time_s ?? 0));
+          const px = cx + y / Math.max(0.1, p.amplitude_m ?? 1) * radius;
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(px, cy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#9db8d6";
+          ctx.fillText(`y = ${y.toFixed(3)} m`, cx - 55, cy + radius + 30);
+        } else if (number === "2.2") {
+          const y = Math.min(p.amplitude_m ?? 0.5, Math.max(-(p.amplitude_m ?? 0.5), p.displacement_m ?? 0));
+          const pe = 0.5 * (p.mass_kg ?? 1) * (p.omega_rad_s ?? 1) ** 2 * y * y;
+          const total = 0.5 * (p.mass_kg ?? 1) * (p.omega_rad_s ?? 1) ** 2 * (p.amplitude_m ?? 0.5) ** 2;
+          ctx.fillStyle = "#34d399";
+          ctx.fillRect(cx - radius, cy + radius + 45, radius * 2 * pe / Math.max(total, 0.001), 8);
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(cx - radius, cy + radius + 58, radius * 2 * (total - pe) / Math.max(total, 0.001), 8);
+          ctx.fillStyle = "#9db8d6";
+          ctx.fillText("PE (green) / KE (cyan)", cx - 75, cy + radius + 82);
+        } else if (number === "1.2") {
+          const ke = 0.5 * (p.inertia_kgm2 ?? 0) * (p.omega_rad_s ?? 0) ** 2;
+          ctx.fillText(`KE = ${ke.toFixed(2)} J`, cx - 55, cy + radius + 30);
+        } else if (number === "2.5") {
+          const mismatch = Math.abs((p.driving_hz ?? 0) - (p.natural_hz ?? 0));
+          const response = 1 / Math.sqrt(mismatch ** 2 + (p.damping ?? 0.2) ** 2);
+          ctx.fillText(`Relative response = ${response.toFixed(2)}`, cx - 85, cy + radius + 30);
+        } else if (number === "1.5") {
+          const alpha = (p.torque_nm ?? 0) / (p.inertia_kgm2 ?? 1);
+          ctx.fillText(`α = ${alpha.toFixed(2)} rad/s²`, cx - 70, cy + radius + 30);
+        } else if (number === "1.6") {
+          const work = (p.torque_nm ?? 0) * (p.angle_rad ?? 0);
+          ctx.fillText(`W = ${work.toFixed(2)} J`, cx - 55, cy + radius + 30);
+        } else if (number === "1.7.1") {
+          const l = (p.inertia_kgm2 ?? 0) * (p.omega_rad_s ?? 0);
+          ctx.fillText(`L = ${l.toFixed(2)} kg·m²/s`, cx - 80, cy + radius + 30);
+        } else if (number === "1.7.2") {
+          const deltaL = (p.inertia_kgm2 ?? 0) * ((p.omega_final ?? 0) - (p.omega_initial ?? 0));
+          ctx.fillText(`ΔL = ${deltaL.toFixed(2)} kg·m²/s`, cx - 80, cy + radius + 30);
+        }
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [def, number, playing]);
+
   const outputs = useMemo(() => (def ? def.outputs(params) : []), [def, params]);
   const formulaHtml = useMemo(() => {
     if (!def) return "";
@@ -180,8 +348,16 @@ export default function SimulationShell({ number, title }: { number: string; tit
   }, [def, params, outputs]);
 
   const setParam = useCallback(
-    (key: string, value: number) => setParams((prev) => ({ ...prev, [key]: value })),
-    [],
+    (key: string, value: number) => setParams((prev) => {
+      if (!Number.isFinite(value)) return prev;
+      const param = def?.params.find((p) => p.key === key);
+      if (!param) return prev;
+      return {
+        ...prev,
+        [key]: Math.min(param.max, Math.max(param.min, value)),
+      };
+    }),
+    [def],
   );
 
   const enterPresentation = useCallback(async () => {
