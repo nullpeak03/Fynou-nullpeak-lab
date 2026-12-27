@@ -13,7 +13,7 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { SIM_DEFS, type SimulationDef } from "@/lib/simulation-defs";
 
-const ThreeSkaterStage = dynamic(() => import("./ThreeSkaterStage"), { ssr: false });
+const UnitOneThreeStage = dynamic(() => import("./UnitOneThreeStage"), { ssr: false });
 
 type Params = Record<string, number>;
 
@@ -409,9 +409,9 @@ export default function SimulationShell({ number, title }: { number: string; tit
         <section>
           {def.renderer === "three" ? (
             <div className="stage-wrap three-stage">
-              <ThreeSkaterStage
-                omega={def.stageData?.(params, outputs).omega ?? 0}
-                extension={def.stageData?.(params, outputs).extension ?? 0}
+              <UnitOneThreeStage
+                number={number}
+                params={params}
                 playing={playing}
               />
             </div>

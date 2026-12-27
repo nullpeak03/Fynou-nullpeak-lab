@@ -55,7 +55,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   // example (p.10), ω = 2πf and T = 2π/ω. Relations used: v = rω,
   // a_c = rω², f = ω/2π, T = 2π/ω.
   "1.1.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 analogical table (printed p.18) and a = αL example (p.10: 12.25 × 1.2 = 14.7 m/s²).",
     params: [
@@ -104,7 +104,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.2 Kinetic energy of a rotating rigid body.
   "1.2": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §1.5 Rotational Kinetic Energy (printed p.8): KE_rot = 1/2 Iω².",
     params: [
@@ -140,7 +140,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.3.1 Radius of gyration.
   "1.3.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §1.2.1 Radius of Gyration (printed pp.4–5): K = sqrt(I/M).",
     params: [
@@ -178,7 +178,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.4.1 Thin uniform rod about centre or end.
   "1.4.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §1.3.1–1.3.2 Uniform Rod (printed pp.6–7): I_centre = ML²/12, I_end = ML²/3.",
     params: [
@@ -220,7 +220,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.5 Torque and angular acceleration.
   "1.5": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §1.2 Torque and Angular Acceleration (printed pp.9–10): τ = Iα.",
     params: [
@@ -259,7 +259,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.6 Work and power in rotational motion.
   "1.6": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §1.3 Work and Power in Rotational Motion (printed pp.11–12): W = τθ, P = τω.",
     params: [
@@ -299,7 +299,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.7.1 Angular momentum of a rigid body.
   "1.7.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §Angular Momentum (printed p.13): L = Iω.",
     params: [
@@ -334,7 +334,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // §1.7.2 Relation between angular momentum and torque.
   "1.7.2": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.1 §Torque and Angular Momentum (printed pp.14–15): τ = dL/dt and τ = Iα.",
     params: [
@@ -378,7 +378,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // Chapter 2 — Characteristics of simple harmonic motion.
   "2.1.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.2.1 Equation and Terminologies of SHM (printed pp.25–28): y=r sinωt.",
     params: [
@@ -420,7 +420,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   },
 
   "2.2": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.3 Energy in SHM (printed pp.29–30): PE=½mω²y² and KE=½mω²(r²−y²).",
     params: [
@@ -462,7 +462,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   },
 
   "2.3.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.4.1 Horizontal spring–mass system: T=2π√(m/k), ω=√(k/m).",
     params: [
@@ -502,7 +502,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   },
 
   "2.3.2": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.4.1 Vertical motion of a spring–mass system (printed pp.30–31): T=2π√(m/k).",
     params: [
@@ -542,7 +542,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   },
 
   "2.3.3": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.5 Simple Pendulum (printed pp.31–33): T=2π√(l/g), g≈9.8 m/s².",
     params: [
@@ -583,7 +583,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   },
 
   "2.4": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.6 Angular SHM (printed pp.34–35): τ=−kθ, T=2π√(I/k).",
     params: [
@@ -623,7 +623,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
   },
 
   "2.5": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef:
       "CDC Grade 12 Physics, Ch.2 §2.6 Oscillatory Motion (printed pp.35–37): free, damped, forced, and resonant vibration.",
     params: [
@@ -664,7 +664,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
 
   // Chapter 3 — Fluid Statics and Fluid Dynamics.
   "3.1.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef: "CDC Grade 12 Physics, Ch.3 §Pascal's Law and Archimedes' Principle (printed pp.45–48): U=Vρg.",
     params: [
       { key: "volume_m3", label: "Displaced volume V", unit: "m³", min: 0.001, max: 0.1, step: 0.001, default: 0.02 },
@@ -681,7 +681,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     ],
   },
   "3.2.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef: "CDC Grade 12 Physics, Ch.3 §Pressure in a Fluid (printed pp.45–46): P=hρg.",
     params: [
       { key: "depth_m", label: "Depth h", unit: "m", min: 0, max: 20, step: 0.1, default: 5 },
@@ -699,7 +699,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     ],
   },
   "3.3.1": {
-    renderer: "canvas2d",
+    renderer: "three",
     sourceRef: "CDC Grade 12 Physics, Ch.3 §Equilibrium of Floating Bodies (printed pp.48–49): floating equilibrium: W=U.",
     params: [
       { key: "body_density", label: "Body density", unit: "kg/m³", min: 100, max: 3000, step: 50, default: 700 },
@@ -721,7 +721,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     ],
   },
   "3.4.1": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Molecular Theory of Surface Tension (printed pp.50–52): F/L.",
     params:[{key:"force_n",label:"Tangential force F",unit:"N",min:0,max:0.01,step:0.0001,default:0.002},{key:"length_m",label:"Contact length L",unit:"m",min:0.01,max:1,step:0.01,default:0.1}],
     outputs:(p)=>[{label:"Surface tension T=F/L",value:p.force_n/p.length_m,unit:"N/m",digits:4},{label:"Surface force over length",value:p.force_n,unit:"N",digits:4}],
@@ -729,7 +729,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Increase the tangential force at fixed contact length.",check:{question:"Surface tension…",options:["Increases","Decreases","Is unaffected"],answerIndex:0}}],
   },
   "3.4.2": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Examples of Surface Tension (printed pp.50–52).",
     params:[{key:"temperature_c",label:"Liquid temperature",unit:"°C",min:0,max:100,step:1,default:20},{key:"soap_fraction",label:"Soap concentration",unit:"fraction",min:0,max:1,step:0.05,default:0}],
     outputs:(p)=>[{label:"Relative surface tension",value:Math.max(0.15,1-p.temperature_c/500-p.soap_fraction*0.45),unit:"relative",digits:3}],
@@ -737,7 +737,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Increase soap concentration.",check:{question:"Soap generally…",options:["Raises surface tension","Lowers surface tension","Has no effect"],answerIndex:1}},{prompt:"Increase temperature.",check:{question:"Temperature generally reduces…",options:["Surface tension","Density only","Gravity"],answerIndex:0}}],
   },
   "3.5.1": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Surface Energy (printed pp.52–53): W=TΔA.",
     params:[{key:"tension_nm",label:"Surface tension T",unit:"N/m",min:0.01,max:0.1,step:0.001,default:0.072},{key:"area_m2",label:"Area increase ΔA",unit:"m²",min:0.0001,max:0.01,step:0.0001,default:0.002}],
     outputs:(p)=>[{label:"Surface energy W=TΔA",value:p.tension_nm*p.area_m2,unit:"J",digits:6},{label:"Work for soap film (2 surfaces)",value:2*p.tension_nm*p.area_m2/2,unit:"J",digits:6}],
@@ -745,7 +745,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Increase surface area.",check:{question:"Required work…",options:["Increases linearly","Decreases","Is zero"],answerIndex:0}}],
   },
   "3.5.2": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Surface Energy and Liquid Surface Shape (printed pp.52–54).",
     params:[{key:"surface_area",label:"Relative surface area",unit:"relative",min:0.5,max:3,step:0.1,default:1},{key:"cohesion",label:"Cohesive tendency",unit:"relative",min:0.1,max:2,step:0.1,default:1}],
     outputs:(p)=>[{label:"Relative shape tendency",value:p.cohesion/p.surface_area,unit:"",digits:3}],
@@ -753,7 +753,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Reduce surface area.",check:{question:"Liquids tend toward…",options:["Minimum surface area", "Maximum surface area","A flat shape only"],answerIndex:0}}],
   },
   "3.6.1": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Angle of Contact (printed pp.53–54).",
     params:[{key:"angle_deg",label:"Angle of contact θ",unit:"°",min:0,max:180,step:1,default:30},{key:"adhesion",label:"Relative adhesion",unit:"",min:0.1,max:2,step:0.1,default:1}],
     outputs:(p)=>[{label:"Wetting category",value:p.angle_deg<90?1:p.angle_deg<150?0:-1,unit:"1 wet / 0 partial / -1 poor",digits:0},{label:"Angle in radians",value:p.angle_deg*Math.PI/180,unit:"rad",digits:3}],
@@ -761,7 +761,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Set θ below 90°.",check:{question:"Water-glass type wetting is…",options:["Poor wetting","Good wetting","No adhesion"],answerIndex:1}},{prompt:"Set θ above 90°.",check:{question:"This indicates…",options:["Cohesion dominates","Adhesion dominates","Surface tension is zero"],answerIndex:0}}],
   },
   "3.6.2": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Capillarity (printed pp.54–55): h=2T cosθ/(rρg).",
     params:[{key:"radius_m",label:"Tube radius r",unit:"m",min:0.0001,max:0.01,step:0.0001,default:0.001},{key:"tension_nm",label:"Surface tension T",unit:"N/m",min:0.01,max:0.1,step:0.001,default:0.072},{key:"density",label:"Liquid density ρ",unit:"kg/m³",min:500,max:13600,step:50,default:1000},{key:"angle_deg",label:"Contact angle θ",unit:"°",min:0,max:180,step:1,default:0}],
     outputs:(p)=>[{label:"Capillary rise h",value:(2*p.tension_nm*Math.cos(p.angle_deg*Math.PI/180))/(p.radius_m*p.density*9.8),unit:"m",digits:4},{label:"Rise direction",value:Math.cos(p.angle_deg*Math.PI/180)>=0?1:-1,unit:"1 rise / -1 fall",digits:0}],
@@ -769,7 +769,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Decrease tube radius.",check:{question:"Capillary rise…",options:["Increases","Decreases","Does not depend on r"],answerIndex:0}},{prompt:"Set a contact angle above 90°.",check:{question:"The liquid level tends to…",options:["Rise","Fall","Remain exactly flat"],answerIndex:1}}],
   },
   "3.7": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Newton's Law of Viscosity (printed pp.59–60): F=-ηA dv/dx.",
     params:[{key:"area_m2",label:"Area A",unit:"m²",min:0.01,max:2,step:0.01,default:0.5},{key:"eta_pa_s",label:"Viscosity η",unit:"Pa·s",min:0.001,max:2,step:0.001,default:0.1},{key:"gradient_s",label:"Velocity gradient dv/dx",unit:"s⁻¹",min:0,max:100,step:1,default:10}],
     outputs:(p)=>[{label:"Viscous force magnitude",value:p.area_m2*p.eta_pa_s*p.gradient_s,unit:"N",digits:4}],
@@ -777,7 +777,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Increase the velocity gradient.",check:{question:"Viscous force…",options:["Increases","Decreases","Is unchanged"],answerIndex:0}}],
   },
   "3.8": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Stream-line and Turbulent Flow (printed pp.58–59).",
     params:[{key:"velocity",label:"Flow velocity",unit:"m/s",min:0.1,max:10,step:0.1,default:1},{key:"critical_velocity",label:"Critical velocity",unit:"m/s",min:0.5,max:8,step:0.1,default:3}],
     outputs:(p)=>[{label:"Flow regime",value:p.velocity<p.critical_velocity?0:1,unit:"0 streamline / 1 turbulent",digits:0},{label:"Velocity ratio",value:p.velocity/p.critical_velocity,unit:"",digits:3}],
@@ -785,7 +785,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Raise velocity above the critical value.",check:{question:"Flow becomes…",options:["Laminar","Turbulent","Stationary"],answerIndex:1}}],
   },
   "3.9": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Poiseuille's Formula (printed pp.60–62): V=πΔPr⁴/(8ηl).",
     params:[{key:"pressure_pa",label:"Pressure difference ΔP",unit:"Pa",min:10,max:10000,step:10,default:2000},{key:"radius_m",label:"Tube radius r",unit:"m",min:0.0001,max:0.005,step:0.0001,default:0.001},{key:"viscosity",label:"Viscosity η",unit:"Pa·s",min:0.001,max:0.1,step:0.001,default:0.001},{key:"length_m",label:"Tube length l",unit:"m",min:0.05,max:2,step:0.05,default:0.5}],
     outputs:(p)=>[{label:"Volume flow rate",value:Math.PI*p.pressure_pa*p.radius_m**4/(8*p.viscosity*p.length_m),unit:"m³/s",digits:8},{label:"Radius⁴ sensitivity factor",value:(p.radius_m/0.001)**4,unit:"relative",digits:3}],
@@ -793,7 +793,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Double the tube radius.",check:{question:"Poiseuille flow rate changes by…",options:["Factor 2","Factor 8","Factor 16"],answerIndex:2}},{prompt:"Double viscosity.",check:{question:"Flow rate…",options:["Doubles","Halves","Is unchanged"],answerIndex:1}}],
   },
   "3.10.1": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Stokes' Law (printed pp.62–64): η=2r²(ρ−σ)g/(9v).",
     params:[{key:"radius_m",label:"Sphere radius r",unit:"m",min:0.0001,max:0.01,step:0.0001,default:0.002},{key:"sphere_density",label:"Sphere density ρ",unit:"kg/m³",min:500,max:12000,step:50,default:1050},{key:"fluid_density",label:"Fluid density σ",unit:"kg/m³",min:500,max:1000,step:10,default:1000},{key:"velocity",label:"Terminal velocity v",unit:"m/s",min:0.0001,max:0.1,step:0.0001,default:0.002}],
     outputs:(p)=>[{label:"Viscosity η",value:(2*p.radius_m**2*(p.sphere_density-p.fluid_density)*9.8)/(9*p.velocity),unit:"Pa·s",digits:4},{label:"Terminal settling speed",value:p.velocity,unit:"m/s",digits:5}],
@@ -801,7 +801,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Increase sphere radius.",check:{question:"Terminal-speed-related viscosity estimate generally…",options:["Depends on r²","Depends on 1/r","Is independent of r"],answerIndex:0}}],
   },
   "3.11": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Equation of Continuity (printed pp.64–66): A₁v₁=A₂v₂.",
     params:[{key:"area1",label:"Area A₁",unit:"m²",min:0.001,max:0.1,step:0.001,default:0.09},{key:"velocity1",label:"Velocity v₁",unit:"m/s",min:0.1,max:10,step:0.1,default:1.2},{key:"area2",label:"Area A₂",unit:"m²",min:0.001,max:0.1,step:0.001,default:0.01}],
     outputs:(p)=>[{label:"Velocity v₂=A₁v₁/A₂",value:p.area1*p.velocity1/p.area2,unit:"m/s",digits:3},{label:"Volume flow rate A₁v₁",value:p.area1*p.velocity1,unit:"m³/s",digits:5},{label:"Area ratio A₁/A₂",value:p.area1/p.area2,unit:"",digits:3}],
@@ -809,7 +809,7 @@ export const SIM_DEFS: Record<string, SimulationDef> = {
     guided:[{prompt:"Reduce A₂ while keeping A₁ and v₁ fixed.",check:{question:"v₂…",options:["Increases","Decreases","Stays fixed"],answerIndex:0}},{prompt:"Compare volume flow rates before and after the narrowing.",check:{question:"For incompressible steady flow…",options:["They are equal","They become unequal","The first is always larger"],answerIndex:0}}],
   },
   "3.12.1": {
-    renderer:"canvas2d",
+    renderer:"three",
     sourceRef:"CDC Grade 12 Physics, Ch.3 §Bernoulli's Theorem (printed pp.66–68): P+½ρv²+ρgh=constant.",
     params:[{key:"pressure1",label:"Pressure P₁",unit:"Pa",min:50000,max:300000,step:1000,default:150000},{key:"pressure2",label:"Pressure P₂",unit:"Pa",min:50000,max:300000,step:1000,default:120000},{key:"velocity1",label:"Velocity v₁",unit:"m/s",min:0,max:30,step:0.1,default:2},{key:"height1",label:"Height h₁",unit:"m",min:0,max:20,step:0.1,default:2},{key:"height2",label:"Height h₂",unit:"m",min:0,max:20,step:0.1,default:1},{key:"density",label:"Density ρ",unit:"kg/m³",min:500,max:13600,step:50,default:1000}],
     outputs:(p)=>[{label:"Kinetic energy term ½ρv₁²",value:0.5*p.density*p.velocity1**2,unit:"J/m³",digits:1},{label:"Velocity v₂ implied",value:Math.sqrt(Math.max(0,p.velocity1**2+2*((p.pressure1-p.pressure2)/p.density+9.8*(p.height1-p.height2)))),unit:"m/s",digits:3},{label:"Bernoulli head difference",value:(p.pressure1-p.pressure2)/p.density+0.5*(p.velocity1**2)+9.8*p.height1-(0.5*0+9.8*p.height2),unit:"m equivalent",digits:3}],
