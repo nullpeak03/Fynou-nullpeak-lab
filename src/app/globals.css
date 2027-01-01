@@ -250,3 +250,152 @@ button { cursor: pointer; }
 .lab-shell:fullscreen .stage-card { height: calc(100vh - 320px); min-height: 360px; }
 .lab-shell:fullscreen .readout-card strong { font-size: 20px; }
 .lab-shell:fullscreen .experiment-column { max-width: 1100px; margin: 0 auto; width: 100%; }
+
+/* ---------- Mobile navigation drawer ---------- */
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+  font-size: 18px;
+  color: #16304a;
+}
+.mobile-nav {
+  display: none;
+  position: absolute;
+  top: 76px;
+  left: 0;
+  right: 0;
+  z-index: 29;
+  padding: 12px 20px 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 26px 50px rgba(13, 27, 45, 0.16);
+}
+.mobile-nav nav { display: grid; gap: 2px; }
+.mobile-nav nav a {
+  padding: 14px 12px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #263c50;
+}
+.mobile-nav nav a.is-active { background: #eaf7fb; color: #087b9f; }
+.mobile-nav-cta { width: 100%; margin-top: 12px; }
+
+@media (max-width: 900px) {
+  .topbar .nav-links { display: none; }
+  .topbar .nav-cta { display: none; }
+  .nav-toggle { display: inline-grid; }
+  .mobile-nav { display: grid; }
+}
+@media (max-width: 620px) {
+  .mobile-nav { top: 68px; }
+}
+
+/* ---------- Live graphs ---------- */
+.graph-card {
+  margin-top: 10px;
+  padding: 14px 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.graph-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.graph-head h3 { margin: 0; font-size: 13px; color: #1b3044; }
+.graph-head span { font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8295a5; }
+.graph-svg { display: block; width: 100%; height: auto; }
+.graph-grid { stroke: #eef2f6; stroke-width: 1; }
+.graph-axis { stroke: #cdd9e3; stroke-width: 1.2; }
+.graph-label { fill: #718195; font-size: 10px; font-variant-numeric: tabular-nums; }
+.graph-axis-label { fill: #536b7c; font-size: 10.5px; font-weight: 700; }
+.graph-line { fill: none; stroke: #0d91b8; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.graph-current { stroke: #f0a83a; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.graph-marker { fill: #f59e0b; stroke: #fff; stroke-width: 2; }
+
+/* ---------- Presets ---------- */
+.preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0 14px; }
+.preset-label { flex: 1 0 100%; font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #75899a; }
+.preset-button {
+  border: 1px solid #cfe0e9;
+  background: #f4fafc;
+  color: #176b88;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: left;
+}
+.preset-button:hover { border-color: var(--cyan-strong); background: #e8f7fc; }
+
+/* ---------- Worked examples ---------- */
+.worked-example { margin-top: 12px; border: 1px solid #d7e7ee; border-radius: 8px; background: #f4fafc; padding: 0 14px; }
+.worked-example summary { cursor: pointer; padding: 12px 0; font-size: 12px; font-weight: 850; color: #126d8c; list-style: none; }
+.worked-example summary::-webkit-details-marker { display: none; }
+.worked-example summary::before { content: "▸ "; }
+.worked-example[open] summary::before { content: "▾ "; }
+.we-body { padding: 0 0 12px; }
+.we-body p { margin: 4px 0 8px; font-size: 12px; line-height: 1.6; color: #466073; }
+.we-calc {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #0b1f30;
+  color: #c4f1ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+/* ---------- Guided progress + completion ---------- */
+.guided-progress { display: flex; align-items: center; gap: 5px; flex: none; }
+.guided-progress b { color: #1687a8; font-size: 10px; }
+.guided-dot { width: 9px; height: 9px; border-radius: 50%; background: #d7e2ea; transition: background .15s ease, box-shadow .15s ease; }
+.guided-dot.current { background: var(--cyan-strong); box-shadow: 0 0 0 3px rgba(25, 181, 223, .18); }
+.guided-dot.done { background: #1f9d6e; }
+.guided-complete { margin: 0 0 10px; padding: 10px 12px; border: 1px solid #bfe8d6; border-radius: 8px; background: #e9f9f2; color: #146c4c; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+.check-option:focus-visible { outline: 3px solid #0b8fb4; outline-offset: 2px; }
+
+/* ---------- Segmented control ---------- */
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: #fff; }
+.segmented button { border: 0; background: #fff; padding: 9px 18px; font-size: 12.5px; font-weight: 800; color: #536b7d; }
+.segmented button + button { border-left: 1px solid var(--line); }
+.segmented button[aria-pressed="true"] { background: var(--cyan-strong); color: #fff; }
+.segmented button:focus-visible { outline: 3px solid #0b8fb4; outline-offset: -3px; }
+
+/* ---------- Presentation dock ---------- */
+.presentation-dock {
+  display: none;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.lab-shell.presentation .presentation-dock { display: flex; }
+.presentation-dock .dock-buttons { display: flex; gap: 8px; flex: none; }
+.presentation-dock .dock-buttons .control-button { min-height: 42px; padding: 0 18px; }
+.presentation-dock .control-row { flex: 1 1 220px; min-width: 200px; margin: 0; }
+.lab-shell:fullscreen .presentation-dock { max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+/* ---------- Contrast pass (small muted text) ---------- */
+.source-note { color: #5f7180; }
+.source-ref { color: #54687a; }
+.range-limits { color: #6b7c8c; }
+.guided-card p { color: #4d6174; }
+
+@media (max-width: 620px) {
+  .graph-head { flex-direction: column; gap: 2px; }
+  .preset-button { flex: 1 1 100%; text-align: center; }
+  .presentation-dock .control-row { flex-basis: 100%; }
+}

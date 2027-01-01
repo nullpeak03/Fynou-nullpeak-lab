@@ -41,11 +41,14 @@ Open `http://localhost:3000/simulations` or start at `/simulations/1.1.1`.
 
 ## Per-simulation features
 
-Live controls · animated stage with vectors · measured readouts · live
-formula substitution · 3 authored guided prompts + 3 MCQ checks · Presentation
-Mode (fullscreen) · shareable state URLs · Play/Pause/Reset · timed trials ·
-reduced-motion step mode · offline revisit after first load · textbook source
-reference.
+Live controls · animated SVG stage with vectors · measured readouts · live
+formula substitution · real-time relationship graphs · textbook presets and
+worked-example derivations · 3 authored guided prompts + 3 MCQ checks with
+progress dots/completion · Presentation Mode with an in-mode control dock ·
+shareable state URLs · Play/Pause/Reset · timed trials · reduced-motion step
+mode · offline revisit after first load · textbook source reference.
+Responsive mobile navigation, per-simulation SEO/Open Graph metadata,
+sitemap/robots, PWA icons, and security headers are included.
 
 ## Data & database
 

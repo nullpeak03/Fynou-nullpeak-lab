@@ -23,6 +23,9 @@ import {
 } from "@/lib/rotationalPhysics";
 import { GUIDED_CHECKS } from "@/lib/guidedChecks";
 import { liveFormulaLines } from "@/lib/liveFormula";
+import LiveGraph from "./LiveGraph";
+import { getGraph } from "@/lib/graphs";
+import { PRESETS, WORKED_EXAMPLES } from "@/lib/presets";
 
 type Values = Record<string, number>;
 
@@ -31,7 +34,7 @@ const defaults: Record<string, Values> = {
   energy: { inertia: 1.7, omega: 5 },
   gyration: { mass: 3, inertia: 1.69 },
   rod: { mass: 3, length: 1.3, axis: 0 },
-  torque: { torque: 12, inertia: 1, radius: 1.2, time: 2 },
+  torque: { torque: 11.76, inertia: 0.96, radius: 1.2, time: 2 },
   power: { torque: 1270, angle: 360, time: 1 },
   momentum: { inertia: 3, omega: 4 },
   "torque-change": { inertia: 3, initial: 4, final: 8, time: 2 },
@@ -52,7 +55,7 @@ function getRange(type: Simulation["type"], key: string) {
     gyration: { mass: [0.5, 20, 0.5], inertia: [0.01, 10, 0.01] },
     rod: { mass: [0.1, 10, 0.1] },
     torque: { torque: [0, 50, 0.5], inertia: [0.1, 10, 0.1], radius: [0.1, 3, 0.1], time: [0.1, 10, 0.1] },
-    power: { torque: [0, 5000, 1], angle: [0, 720, 10], time: [0.1, 20, 0.1] },
+    power: { torque: [0, 5000, 1], angle: [0, 720, 10], time: [0.01, 20, 0.01] },
     momentum: { inertia: [0.1, 10, 0.1], omega: [-20, 20, 0.25] },
     "torque-change": { inertia: [0.1, 10, 0.1], initial: [-20, 20, 0.25], final: [-20, 20, 0.25], time: [0.1, 20, 0.1] },
     conservation: { omega: [1, 8, 0.25], mass: [0, 5, 0.25] },
@@ -118,6 +121,9 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
     if (sim.type === "energy") {
       const theta = angle(values.omega);
       const total = rotationalKineticEnergy(values.inertia, values.omega);
+      // Gauge-style scale: keep the current value clearly visible with headroom;
+      // the full KE-vs-ω relationship is shown in the live graph below.
+      const energyScaleMax = Math.max(50, total * 1.35);
       return <>
         <circle cx={cx} cy={cy} r="132" className="orbit-line" />
         <g className="spinning-disc" style={{ transform: `rotate(${theta * 180 / Math.PI}deg)` }}>
@@ -127,7 +133,7 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
         </g>
         {label(250, 70, `Rotating flywheel · ω = ${values.omega.toFixed(2)} rad/s`)}
         <rect x="105" y="330" width="290" height="12" rx="6" className="energy-track" />
-        <rect x="105" y="330" width={Math.max(3, Math.min(290, 290 * total / 1000))} height="12" rx="6" className="energy-total" />
+        <rect x="105" y="330" width={Math.max(3, Math.min(290, (290 * total) / energyScaleMax))} height="12" rx="6" className="energy-total" />
         {label(250, 375, `Rotational kinetic energy = ${total.toFixed(2)} J`)}
         {label(250, 402, "Energy scale: 0–1000 J  ·  KE increases with ω²", "#9fb3c3")}
       </>;
@@ -168,23 +174,27 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
       </>;
     }
     if (sim.type === "conservation") {
-      const d = values.distance / SKATER_REFERENCE_RADIUS;
       const state = skaterState(values.mass, values.distance, values.omega);
-      const rotation = angle(state.angularVelocity);
-      const arm = values.distance * 160;
+      const thetaDeg = (angle(state.angularVelocity) * 180) / Math.PI;
+      // Map d ∈ [0.20, 0.70] m onto an on-stage arm radius inside the platform.
+      const arm = 48 + (values.distance / SKATER_REFERENCE_RADIUS) * 102;
       return <>
-        <ellipse cx="250" cy="358" rx="165" ry="23" className="stage-shadow" />
-        <g className="skater-rotation" style={{ transform: `rotate(${rotation * 180 / Math.PI}deg)` }}>
-          <path d="M220 310 L205 350 M280 310 L295 350" className="skater-leg" />
-          <ellipse cx="250" cy="284" rx="51" ry="16" className="skater-seat" />
-          <path d="M225 270 C211 220 220 176 250 170 C280 176 289 220 275 270Z" className="skater-body" />
-          <circle cx="250" cy="144" r="29" className="skater-head" />
-          <path d={`M226 197 L${250 - arm} 225 M274 197 L${250 + arm} 225`} className="skater-arm" />
-          <circle cx={250 - arm} cy="225" r="19" className="hand-weight" /><circle cx={250 + arm} cy="225" r="19" className="hand-weight" />
+        <circle cx="250" cy="228" r="168" fill="#0c1d31" stroke="#24516f" strokeWidth="2" strokeDasharray="7 9" />
+        <circle cx="250" cy="228" r="118" fill="none" stroke="#16324c" strokeWidth="2" />
+        <path d="M 250 78 A 150 150 0 0 1 380 153" fill="none" stroke="#67e8f9" strokeWidth="3" markerEnd="url(#arrow-velocity)" opacity="0.85" />
+        <g transform={`rotate(${thetaDeg.toFixed(2)} 250 228)`}>
+          <line x1="238" y1="252" x2="226" y2="302" className="skater-leg" />
+          <line x1="262" y1="252" x2="274" y2="302" className="skater-leg" />
+          <ellipse cx="250" cy="228" rx="47" ry="41" className="skater-body" />
+          <circle cx="250" cy="228" r="21" className="skater-head" />
+          <line x1="212" y1="228" x2={250 - arm} y2="228" className="skater-arm" />
+          <line x1="288" y1="228" x2={250 + arm} y2="228" className="skater-arm" />
+          <circle cx={250 - arm} cy="228" r="18" className="hand-weight" />
+          <circle cx={250 + arm} cy="228" r="18" className="hand-weight" />
         </g>
-        {label(250, 52, `⊙ L = ${state.angularMomentum.toFixed(2)} kg·m²/s`, "#67e8f9")}
-        {label(250, 390, `I = ${state.inertia.toFixed(2)} kg·m²   ·   ω = ${state.angularVelocity.toFixed(2)} rad/s`)}
-        {label(250, 414, "Move weights inward: lower I, faster spin", "#9fb3c3")}
+        {label(250, 40, `⊙ L = ${state.angularMomentum.toFixed(2)} kg·m²/s`, "#67e8f9")}
+        {label(250, 394, `I = ${state.inertia.toFixed(2)} kg·m²   ·   ω = ${state.angularVelocity.toFixed(2)} rad/s`)}
+        {label(250, 418, "Top view: pulling weights toward the axis lowers I and raises ω", "#9fb3c3")}
       </>;
     }
     if (sim.type === "torque-change") {
@@ -292,18 +302,24 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
 export default function SimulationLab({ sim }: { sim: Simulation }) {
   const [values, setValues] = useState<Values>(defaults[sim.type]);
   const [running, setRunning] = useState(true);
-  const [stageTime, setStageTime] = useState(0);
   const [guidance, setGuidance] = useState(0);
   const [copied, setCopied] = useState(false);
   const [shareError, setShareError] = useState("");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [presenting, setPresenting] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [trialNonce, setTrialNonce] = useState(0);
+  const [advanceNonce, setAdvanceNonce] = useState(0);
   const shellRef = useRef<HTMLElement>(null);
-  const elapsed = useRef(0);
   const timedTrial = sim.type === "torque" || sim.type === "power" || sim.type === "torque-change";
   const trialDuration = timedTrial ? values.time : null;
-  const isComplete = trialDuration !== null && stageTime >= trialDuration;
+  const isComplete = completed;
+
+  const handleTrialComplete = () => {
+    setCompleted(true);
+    setRunning(false);
+  };
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -313,28 +329,8 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     return () => media.removeEventListener("change", update);
   }, []);
 
-  useEffect(() => {
-    if (!running || reducedMotion) return;
-    let frame = 0, previous = 0, lastUpdate = 0;
-    const tick = (now: number) => {
-      if (document.visibilityState === "visible") {
-        if (previous) elapsed.current += Math.min((now - previous) / 1000, 0.05);
-        if (trialDuration !== null) elapsed.current = Math.min(elapsed.current, trialDuration);
-        if (now - lastUpdate >= 33) {
-          setStageTime(elapsed.current);
-          lastUpdate = now;
-        }
-      }
-      previous = now;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running, reducedMotion, trialDuration]);
-
-  useEffect(() => {
-    if (running && !reducedMotion && isComplete) setRunning(false);
-  }, [running, reducedMotion, isComplete]);
+  // The per-frame animation clock lives inside <StageClock> so that 30 fps
+  // stage updates do not re-render the controls, readouts, and guided panel.
 
   useEffect(() => {
     const next = { ...defaults[sim.type] }, query = new URLSearchParams(window.location.search);
@@ -343,8 +339,8 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
       if (Number.isFinite(value)) next[key] = normalizeSliderValue(value, range);
     });
     setValues(next);
-    elapsed.current = 0;
-    setStageTime(0);
+    setCompleted(false);
+    setTrialNonce((n) => n + 1);
   }, [sim.type]);
 
   const updateUrl = (nextValues: Values) => {
@@ -361,28 +357,45 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     setValues(next);
     updateUrl(next);
     if (timedTrial) {
-      elapsed.current = 0;
-      setStageTime(0);
+      setCompleted(false);
+      setTrialNonce((n) => n + 1);
       setRunning(true);
     }
   };
+
+  const applyPreset = (presetValues: Values) => {
+    const next = { ...defaults[sim.type], ...presetValues };
+    setValues(next);
+    updateUrl(next);
+    setGuidance(0);
+    setAnswers({});
+    setCompleted(false);
+    setTrialNonce((n) => n + 1);
+    setRunning(true);
+  };
   const readouts = useMemo(() => calculateReadouts(sim.type, values), [sim.type, values]);
   const liveLines = useMemo(() => liveFormulaLines(sim.type, values), [sim.type, values]);
+  const graph = useMemo(() => getGraph(sim.type, values), [sim.type, values]);
   const guides = getGuidance(sim.type);
+  const guidedComplete = guides.every((step, index) => !step.check || answers[index] === step.check.answerIndex);
   const variables = getVariables(sim.type);
   const legend = getLegend(sim.type);
+  const presets = PRESETS[sim.type];
+  const workedExample = WORKED_EXAMPLES[sim.type];
   const reset = () => {
     const next = { ...defaults[sim.type] };
     setValues(next);
     updateUrl(next);
-    elapsed.current = 0;
-    setStageTime(0);
     setGuidance(0);
+    setAnswers({});
+    setCompleted(false);
+    setTrialNonce((n) => n + 1);
+    setRunning(true);
   };
   const togglePlayback = () => {
     if (isComplete) {
-      elapsed.current = 0;
-      setStageTime(0);
+      setCompleted(false);
+      setTrialNonce((n) => n + 1);
       setRunning(true);
       return;
     }
@@ -390,13 +403,11 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
   };
   const advanceStep = () => {
     if (isComplete) {
-      elapsed.current = 0;
-      setStageTime(0);
+      setCompleted(false);
+      setTrialNonce((n) => n + 1);
       return;
     }
-    const next = Math.min(stageTime + 0.25, trialDuration ?? Number.POSITIVE_INFINITY);
-    elapsed.current = next;
-    setStageTime(next);
+    setAdvanceNonce((n) => n + 1);
   };
   const share = async () => {
     setShareError("");
@@ -463,13 +474,24 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
       <div className="lab-layout">
         <div className="experiment-column">
           <div className="stage-heading"><div><h2>Experiment</h2><p>Follow the labels and direction markers as you change each variable.</p></div><span className={`run-status ${running && !reducedMotion && !isComplete ? "is-running" : ""}`}><i />{isComplete ? "Complete" : running && !reducedMotion ? "Running" : reducedMotion ? "Step mode" : "Paused"}</span></div>
-          <div className="stage-card"><Stage sim={sim} values={values} time={stageTime} /></div>
+          <div className="stage-card"><StageClock sim={sim} values={values} running={running} reducedMotion={reducedMotion} duration={trialDuration} trialNonce={trialNonce} advanceNonce={advanceNonce} onComplete={handleTrialComplete} /></div>
           <div className="stage-legend" aria-label="Visual legend">{legend.map((item) => <span key={item.text}><i className={item.color} />{item.text}</span>)}</div>
           <div className="readout-heading"><h2>Live measurements</h2><p>Each value updates when you change a control.</p></div>
           <div className="readout-strip" aria-live="polite">{readouts.map((item) => <div className="readout-card" key={item.label}><span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small></div>)}</div>
+          {graph ? <LiveGraph graph={graph} /> : null}
           <section className="guided-card" aria-labelledby="guided-heading">
-            <div className="guided-head"><div><span>Guided exploration</span><h2 id="guided-heading">{guides[guidance].title}</h2></div><b>{guidance + 1} of {guides.length}</b></div>
-            <p>{guides[guidance].prompt}</p>
+            <div className="guided-head"><div><span>Guided exploration</span><h2 id="guided-heading">{guides[guidance].title}</h2></div>
+              <div className="guided-progress" aria-label={`Step ${guidance + 1} of ${guides.length}`}>
+                {guides.map((g, i) => (
+                  <span
+                    key={g.title}
+                    className={`guided-dot${i === guidance ? " current" : ""}${answers[i] !== undefined && g.check && answers[i] === g.check.answerIndex ? " done" : ""}`}
+                  />
+                ))}
+                <b style={{ marginLeft: 8 }}>{guidance + 1}/{guides.length}</b>
+              </div>
+            </div>
+            <p aria-live="polite">{guides[guidance].prompt}</p>
             {currentCheck ? (
               <div className="check-block">
                 <p className="check-question">{currentCheck.question}</p>
@@ -505,14 +527,70 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
                 ) : null}
               </div>
             ) : null}
+            {guidedComplete ? <p className="guided-complete" role="status">✓ All checks answered correctly — present this experiment or keep exploring.</p> : null}
             <div className="guided-actions"><button type="button" disabled={guidance === 0} onClick={() => setGuidance((value) => value - 1)}>Previous prompt</button><button type="button" disabled={guidance === guides.length - 1} onClick={() => setGuidance((value) => value + 1)}>Next prompt</button></div>
           </section>
+          {presenting ? (
+            <div className="presentation-dock" aria-label="Presentation controls">
+              <div className="dock-buttons">
+                <button type="button" className="control-button primary-control" onClick={togglePlayback}>{running && !isComplete ? "Pause" : "Play"}</button>
+                <button type="button" className="control-button" onClick={reset}>Reset</button>
+              </div>
+              {Object.keys(values).filter((key) => key !== "axis").slice(0, 2).map((key) => {
+                const variable = variables[key];
+                const range = getRange(sim.type, key);
+                return (
+                  <Slider
+                    key={`dock-${key}`}
+                    id={`dock-${sim.id.replaceAll(".", "-")}-${key}`}
+                    label={variable.label}
+                    value={values[key]}
+                    unit={variable.unit}
+                    min={range.min}
+                    max={range.max}
+                    step={range.step}
+                    help=""
+                    onChange={(value) => set(key, value)}
+                  />
+                );
+              })}
+            </div>
+          ) : null}
         </div>
 
         <aside className="control-panel" aria-label="Simulation controls">
           <div className="panel-head"><div><h2>Change a variable</h2><p>Drag a slider or focus it and use arrow keys.</p></div></div>
+          {presets ? (
+            <div className="preset-row">
+              <span className="preset-label">Textbook &amp; quick presets</span>
+              {presets.map((preset) => (
+                <button key={preset.name} type="button" className="preset-button" onClick={() => applyPreset(preset.values)}>
+                  {preset.name}
+                </button>
+              ))}
+            </div>
+          ) : null}
           {Object.keys(values).map((key) => {
             const variable = variables[key], range = getRange(sim.type, key);
+            if (key === "axis") {
+              return (
+                <div className="control-row" key={key}>
+                  <span className="control-label"><span><b>{variable.label}</b><small>{variable.help}</small></span></span>
+                  <div className="segmented" role="group" aria-label={variable.label} style={{ marginTop: 10 }}>
+                    {[{ value: 0, label: "Centre" }, { value: 1, label: "End" }].map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={values.axis === option.value}
+                        onClick={() => set("axis", option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
             return <Slider key={key} id={`${sim.id.replaceAll(".", "-")}-${key}`} label={variable.label} value={values[key]} unit={variable.unit} min={range.min} max={range.max} step={range.step} help={variable.help} onChange={(value) => set(key, value)} />;
           })}
           <div className="formula-panel">
@@ -524,6 +602,15 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
             </div>
             <p>{getFormulaExplanation(sim.type)}</p>
           </div>
+          {workedExample ? (
+            <details className="worked-example">
+              <summary>{workedExample.title}</summary>
+              <div className="we-body">
+                {workedExample.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {workedExample.calculations.map((calculation) => <div className="we-calc" key={calculation}>{calculation}</div>)}
+              </div>
+            </details>
+          ) : null}
           <div className="prediction-panel"><span>Make a prediction</span><p>{getPrediction(sim.type)}</p></div>
           <p className="source-note">{getModelAssumption(sim.type)}</p>
           <p className="source-ref"><span>Textbook basis</span>{sim.sourceRef}</p>
@@ -748,4 +835,82 @@ function getGuidance(type: Simulation["type"]) {
     ...step,
     check: GUIDED_CHECKS[type]?.[index],
   }));
+}
+
+/**
+ * Owns the per-frame animation clock so the 30 fps stage updates re-render
+ * only the SVG <Stage>, not the controls/readouts/guided panels.
+ * Timed trials clamp at `duration` and notify the parent once.
+ */
+function StageClock({
+  sim,
+  values,
+  running,
+  reducedMotion,
+  duration,
+  trialNonce,
+  advanceNonce,
+  onComplete,
+}: {
+  sim: Simulation;
+  values: Values;
+  running: boolean;
+  reducedMotion: boolean;
+  duration: number | null;
+  trialNonce: number;
+  advanceNonce: number;
+  onComplete: () => void;
+}) {
+  const [time, setTime] = useState(0);
+  const elapsedRef = useRef(0);
+  const completedRef = useRef(false);
+  const advanceInitRef = useRef(advanceNonce);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  // Reset the clock for a new trial / reset / parameter change.
+  useEffect(() => {
+    elapsedRef.current = 0;
+    completedRef.current = false;
+    setTime(0);
+  }, [trialNonce]);
+
+  // Reduced-motion manual stepping (¼ s per activation).
+  useEffect(() => {
+    if (advanceNonce === advanceInitRef.current) return;
+    advanceInitRef.current = advanceNonce;
+    elapsedRef.current = Math.min(duration ?? Number.POSITIVE_INFINITY, elapsedRef.current + 0.25);
+    setTime(elapsedRef.current);
+    if (duration !== null && elapsedRef.current >= duration && !completedRef.current) {
+      completedRef.current = true;
+      onCompleteRef.current();
+    }
+  }, [advanceNonce, duration]);
+
+  useEffect(() => {
+    if (!running || reducedMotion) return;
+    let frame = 0;
+    let previous = 0;
+    let lastUiUpdate = 0;
+    const tick = (now: number) => {
+      if (document.visibilityState === "visible") {
+        if (previous) elapsedRef.current += Math.min((now - previous) / 1000, 0.05);
+        if (duration !== null) elapsedRef.current = Math.min(elapsedRef.current, duration);
+        if (now - lastUiUpdate >= 33) {
+          setTime(elapsedRef.current);
+          lastUiUpdate = now;
+        }
+        if (duration !== null && elapsedRef.current >= duration && !completedRef.current) {
+          completedRef.current = true;
+          onCompleteRef.current();
+        }
+      }
+      previous = now;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [running, reducedMotion, duration]);
+
+  return <Stage sim={sim} values={values} time={time} />;
 }

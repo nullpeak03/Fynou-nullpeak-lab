@@ -1,9 +1,16 @@
 {
-  "name": "FYNOU — Grade 12 Physics",
+  "name": "FYNOU — Grade 12 Physics Simulations",
   "short_name": "FYNOU",
+  "description": "Curriculum-mapped interactive physics simulations for NEB Grade 12 (Nepal).",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f7fb",
-  "theme_color": "#091525",
-  "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

@@ -1,13 +1,14 @@
-/* FYNOU service worker — cache-on-visit (PLAN.md offline decision).
-   Core routes precached; navigations network-first with cache fallback;
-   static assets stale-while-revalidate so visited simulations work offline. */
-const CACHE_VERSION = "fynou-v2";
+/* FYNOU service worker — cache-on-visit with offline fallback. */
+const CACHE_VERSION = "fynou-v3";
 const CORE_ASSETS = [
   "/",
   "/simulations",
   "/curriculum",
+  "/offline",
   "/manifest.webmanifest",
   "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -43,7 +44,12 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/"))),
+        .catch(async () => {
+          const cached = await caches.match(request);
+          if (cached) return cached;
+          const offline = await caches.match("/offline");
+          return offline || Response.error();
+        }),
     );
     return;
   }
