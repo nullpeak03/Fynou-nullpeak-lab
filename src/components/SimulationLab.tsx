@@ -22,15 +22,15 @@ import {
   torqueFromAngularVelocityChange,
 } from "@/lib/rotationalPhysics";
 import { GUIDED_CHECKS } from "@/lib/guidedChecks";
-import { liveFormulaLines } from "@/lib/liveFormula";
 import LiveGraph from "./LiveGraph";
+import FormulaCard from "./formula/FormulaCard";
 import { getGraph } from "@/lib/graphs";
 import { PRESETS, WORKED_EXAMPLES } from "@/lib/presets";
 
 type Values = Record<string, number>;
 
 const defaults: Record<string, Values> = {
-  kinematics: { radius: 0.5, omega: 4 },
+  kinematics: { mode: 0, radius: 0.5, omega: 4, alpha: 2, duration: 5 },
   energy: { inertia: 1.7, omega: 5 },
   gyration: { mass: 3, inertia: 1.69 },
   rod: { mass: 3, length: 1.3, axis: 0 },
@@ -43,7 +43,8 @@ const defaults: Record<string, Values> = {
 
 const ranges: Record<string, [number, number, number]> = {
   radius: [0.1, 2, 0.05], omega: [-20, 20, 0.25], inertia: [0.1, 10, 0.1],
-  mass: [0, 20, 0.25], length: [0.5, 5, 0.1], axis: [0, 1, 1],
+  mass: [0, 20, 0.25], length: [0.5, 5, 0.1], axis: [0, 1, 1], mode: [0, 1, 1],
+  alpha: [-10, 10, 0.1], duration: [1, 12, 0.5],
   torque: [0, 5000, 1], angle: [0, 720, 10], time: [0.1, 20, 0.1],
   initial: [-20, 20, 0.25], final: [-20, 20, 0.25], distance: [0.2, 0.7, 0.05],
 };
@@ -93,6 +94,10 @@ function Slider({
   );
 }
 
+function polarPoint(cx: number, cy: number, r: number, a: number) {
+  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+}
+
 function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: number }) {
   const cx = 250, cy = 220;
   const angle = (rate: number, phase = 0) => (-time * rate + phase) % (Math.PI * 2);
@@ -103,19 +108,64 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
 
   const content = (() => {
     if (sim.type === "kinematics") {
-      const theta = angle(values.omega), radius = values.radius * 64;
+      const radius = values.radius * 64;
+      const innerRadius = radius / 2;
+      const alphaMode = values.mode === 1;
+      // Constant-ω: φ = ωt.  Constant-α mode: φ = ω₀t + ½αt², ω(t) = ω₀ + αt.
+      const motionAt = (t: number) => {
+        if (alphaMode) {
+          const w0 = values.omega;
+          const al = values.alpha;
+          return { phi: w0 * t + 0.5 * al * t * t, omega: w0 + al * t };
+        }
+        return { phi: values.omega * t, omega: values.omega };
+      };
+      const currentMotion = motionAt(time);
+      const phi = currentMotion.phi;
+      const theta = -phi;
+      const omegaNow = currentMotion.omega;
       const x = cx + radius * Math.cos(theta), y = cy + radius * Math.sin(theta);
-      const tangent = Math.min(74, 25 + values.radius * Math.abs(values.omega) * 4);
-      const direction = Math.sign(values.omega);
+      const xi = cx + innerRadius * Math.cos(theta), yi = cy + innerRadius * Math.sin(theta);
+      const tangent = Math.min(74, 22 + values.radius * Math.abs(omegaNow) * 4);
+      const direction = Math.sign(omegaNow) || 1;
+      const vNow = linearVelocity(values.radius, omegaNow);
+      const thetaRev = phi / (2 * Math.PI);
+
+      // Minor sector between the fixed reference ray and the current radius.
+      let arcAngle = theta % (2 * Math.PI);
+      if (arcAngle > Math.PI) arcAngle -= 2 * Math.PI;
+      if (arcAngle < -Math.PI) arcAngle += 2 * Math.PI;
+      const arcR = 46;
+      const arcP0 = polarPoint(cx, cy, arcR, 0);
+      const arcP1 = polarPoint(cx, cy, arcR, arcAngle);
+      const sweep = arcAngle >= 0 ? 1 : 0;
+      const sectorPath = `M ${cx} ${cy} L ${arcP0.x.toFixed(1)} ${arcP0.y.toFixed(1)} A ${arcR} ${arcR} 0 0 ${sweep} ${arcP1.x.toFixed(1)} ${arcP1.y.toFixed(1)} Z`;
+      const arcPathOnly = `M ${arcP0.x.toFixed(1)} ${arcP0.y.toFixed(1)} A ${arcR} ${arcR} 0 0 ${sweep} ${arcP1.x.toFixed(1)} ${arcP1.y.toFixed(1)}`;
+
+      const trail = Array.from({ length: 12 }, (_, k) => {
+        const tk = Math.max(0, time - (k + 1) * 0.055);
+        const past = motionAt(tk);
+        const p = polarPoint(cx, cy, radius, -past.phi);
+        return { ...p, r: Math.max(2.4, 6 - k * 0.3), opacity: (1 - (k + 1) / 13) * 0.38 };
+      });
+
       return <>
+        {Math.abs(arcAngle) > 0.03 ? <path d={sectorPath} fill="#38bdf8" opacity={0.1} /> : null}
+        {Math.abs(arcAngle) > 0.03 ? <path d={arcPathOnly} fill="none" stroke="#67e8f9" strokeWidth={2} opacity={0.85} /> : null}
         <circle cx={cx} cy={cy} r={radius} className="orbit-line" />
+        <circle cx={cx} cy={cy} r={innerRadius} fill="none" stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="4 5" opacity={0.75} />
+        {trail.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#38bdf8" opacity={p.opacity} />)}
         <line x1={cx} y1={cy} x2={x} y2={y} className="radius-line" />
+        <circle cx={xi} cy={yi} r={5.5} fill="#f59e0b" stroke="#ffe3a3" strokeWidth={2} />
         <circle cx={x} cy={y} r={Math.max(5, Math.min(18, radius * 0.2))} className="moving-mass" />
-        {values.omega !== 0 && arrow(x, y, x + Math.sin(theta) * tangent * direction, y - Math.cos(theta) * tangent * direction, "#64dfb4", "arrow-velocity")}
-        {values.omega !== 0 && arrow(x, y, x + (cx - x) * 0.38, y + (cy - y) * 0.38, "#f18b82", "arrow-acceleration")}
-        {label(250, 64, `v = ${linearVelocity(values.radius, values.omega).toFixed(2)} m/s`, "#64dfb4")}
+        {Math.abs(omegaNow) > 0.02 && arrow(xi, yi, xi + Math.sin(theta) * tangent * 0.5 * direction, yi - Math.cos(theta) * tangent * 0.5 * direction, "#64dfb4", "arrow-velocity", 3)}
+        {Math.abs(omegaNow) > 0.02 && arrow(x, y, x + Math.sin(theta) * tangent * direction, y - Math.cos(theta) * tangent * direction, "#64dfb4", "arrow-velocity")}
+        {Math.abs(omegaNow) > 0.02 && arrow(x, y, x + (cx - x) * 0.38, y + (cy - y) * 0.38, "#f18b82", "arrow-acceleration")}
+        {label(250, 42, `v = ${vNow.toFixed(2)} m/s`, "#64dfb4")}
+        {label(250, 64, `v(r/2) = ${(vNow / 2).toFixed(2)} m/s`, "#fbbf24")}
+        {label(250, 86, `θ = ${phi.toFixed(1)} rad · ${thetaRev.toFixed(2)} rev`, "#9fd9ef")}
         {label(250, 388, "Green: tangential velocity  ·  Coral: inward acceleration")}
-        <text x="250" y="96" fill="#67e8f9" className="stage-label" textAnchor="middle">r = {values.radius.toFixed(2)} m</text>
+        {label(250, 410, `r = ${values.radius.toFixed(2)} m outer · ${(values.radius / 2).toFixed(2)} m inner — same ω`)}
       </>;
     }
     if (sim.type === "energy") {
@@ -312,8 +362,9 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
   const [trialNonce, setTrialNonce] = useState(0);
   const [advanceNonce, setAdvanceNonce] = useState(0);
   const shellRef = useRef<HTMLElement>(null);
-  const timedTrial = sim.type === "torque" || sim.type === "power" || sim.type === "torque-change";
-  const trialDuration = timedTrial ? values.time : null;
+  const alphaTrial = sim.type === "kinematics" && values.mode === 1;
+  const timedTrial = sim.type === "torque" || sim.type === "power" || sim.type === "torque-change" || alphaTrial;
+  const trialDuration = timedTrial ? (alphaTrial ? values.duration : values.time) : null;
   const isComplete = completed;
 
   const handleTrialComplete = () => {
@@ -363,6 +414,15 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     }
   };
 
+  const setMode = (mode: number) => {
+    const next = { ...values, mode };
+    setValues(next);
+    updateUrl(next);
+    setCompleted(false);
+    setTrialNonce((n) => n + 1);
+    setRunning(true);
+  };
+
   const applyPreset = (presetValues: Values) => {
     const next = { ...defaults[sim.type], ...presetValues };
     setValues(next);
@@ -374,7 +434,6 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     setRunning(true);
   };
   const readouts = useMemo(() => calculateReadouts(sim.type, values), [sim.type, values]);
-  const liveLines = useMemo(() => liveFormulaLines(sim.type, values), [sim.type, values]);
   const graph = useMemo(() => getGraph(sim.type, values), [sim.type, values]);
   const guides = getGuidance(sim.type);
   const guidedComplete = guides.every((step, index) => !step.check || answers[index] === step.check.answerIndex);
@@ -536,7 +595,7 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
                 <button type="button" className="control-button primary-control" onClick={togglePlayback}>{running && !isComplete ? "Pause" : "Play"}</button>
                 <button type="button" className="control-button" onClick={reset}>Reset</button>
               </div>
-              {Object.keys(values).filter((key) => key !== "axis").slice(0, 2).map((key) => {
+              {Object.keys(values).filter((key) => !["axis", "mode", "alpha", "duration"].includes(key)).slice(0, 2).map((key) => {
                 const variable = variables[key];
                 const range = getRange(sim.type, key);
                 return (
@@ -571,7 +630,27 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
             </div>
           ) : null}
           {Object.keys(values).map((key) => {
+            if ((key === "alpha" || key === "duration") && values.mode !== 1) return null;
             const variable = variables[key], range = getRange(sim.type, key);
+            if (key === "mode") {
+              return (
+                <div className="control-row" key={key}>
+                  <span className="control-label"><span><b>Motion mode</b><small>{variable.help}</small></span></span>
+                  <div className="segmented" role="group" aria-label="Motion mode" style={{ marginTop: 10 }}>
+                    {[{ value: 0, label: "Constant ω" }, { value: 1, label: "Accelerated α" }].map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={values.mode === option.value}
+                        onClick={() => setMode(option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
             if (key === "axis") {
               return (
                 <div className="control-row" key={key}>
@@ -593,15 +672,7 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
             }
             return <Slider key={key} id={`${sim.id.replaceAll(".", "-")}-${key}`} label={variable.label} value={values[key]} unit={variable.unit} min={range.min} max={range.max} step={range.step} help={variable.help} onChange={(value) => set(key, value)} />;
           })}
-          <div className="formula-panel">
-            <span>Physics relationship</span>
-            <strong>{sim.formula}</strong>
-            <div className="live-formula" aria-live="off">
-              <span className="live-formula-tag">Live substitution</span>
-              {liveLines.map((line) => <code key={line}>{line}</code>)}
-            </div>
-            <p>{getFormulaExplanation(sim.type)}</p>
-          </div>
+          <FormulaCard type={sim.type} values={values} formula={sim.formula} explanation={getFormulaExplanation(sim.type)} />
           {workedExample ? (
             <details className="worked-example">
               <summary>{workedExample.title}</summary>
@@ -628,6 +699,9 @@ function getVariables(type: Simulation["type"]): Record<string, { label: string;
     mass: { label: "Mass, M", unit: "kg", help: "Total mass of the rotating body" },
     length: { label: "Rod length, L", unit: "m", help: "Length of the uniform rod" },
     axis: { label: "Rotation axis", unit: "", help: "Centre or end of the rod" },
+    mode: { label: "Motion mode", unit: "", help: "Constant angular velocity or constant angular acceleration" },
+    alpha: { label: "Angular acceleration α", unit: "rad/s²", help: "Constant rate of change of angular velocity" },
+    duration: { label: "Trial duration t", unit: "s", help: "Time over which α accelerates the disc" },
     torque: { label: "Torque, τ", unit: "N·m", help: "Turning effect applied to the wheel" },
     angle: { label: "Angular displacement, θ", unit: "°", help: "Angle turned by the wheel" },
     time: { label: "Elapsed time, t", unit: "s", help: "Time taken for the rotation" },
@@ -663,10 +737,13 @@ function getVariables(type: Simulation["type"]): Record<string, { label: string;
 }
 
 function calculateReadouts(type: Simulation["type"], v: Values) {
-  if (type === "kinematics") return [
-    { label: "Linear velocity, v", value: `${linearVelocity(v.radius, v.omega).toFixed(2)} m/s`, detail: "Signed tangential velocity" },
-    { label: "Centripetal acceleration, a", value: `${centripetalAcceleration(v.radius, v.omega).toFixed(2)} m/s²`, detail: "Magnitude; direction is toward the axis" },
-  ];
+  if (type === "kinematics") {
+    const w = v.mode === 1 ? v.omega + v.alpha * v.duration : v.omega;
+    return [
+      { label: v.mode === 1 ? "Final linear velocity v(T)" : "Linear velocity, v", value: `${linearVelocity(v.radius, w).toFixed(2)} m/s`, detail: v.mode === 1 ? `At t = ${v.duration} s under constant α` : "Signed tangential velocity" },
+      { label: v.mode === 1 ? "Final centripetal a(T)" : "Centripetal acceleration, a", value: `${centripetalAcceleration(v.radius, w).toFixed(2)} m/s²`, detail: "Magnitude; direction is toward the axis" },
+    ];
+  }
   if (type === "energy") return [
     { label: "Rotational kinetic energy, KE", value: `${rotationalKineticEnergy(v.inertia, v.omega).toFixed(2)} J`, detail: "Energy stored in the rotating wheel" },
     { label: "Angular momentum, L", value: `${angularMomentum(v.inertia, v.omega).toFixed(2)} kg·m²/s`, detail: "Rotational momentum about the axis" },
@@ -725,6 +802,7 @@ function getLegend(type: Simulation["type"]) {
   });
   if (type === "kinematics") {
     items.push(
+      { color: "legend-amber", text: "Inner point at r/2" },
       { color: "legend-green", text: "Tangential velocity" },
       { color: "legend-coral", text: "Centripetal acceleration" },
     );
@@ -789,6 +867,7 @@ function getGuidance(type: Simulation["type"]) {
       { title: "Compare two radii", prompt: "Keep angular speed fixed. Increase radius and compare linear speed and centripetal acceleration." },
       { title: "Double angular speed", prompt: "Keep radius fixed and double angular speed. Speed doubles; centripetal acceleration increases fourfold." },
       { title: "Read the arrows", prompt: "Follow the green velocity arrow. The coral acceleration arrow always points inward." },
+      { title: "Try angular acceleration", prompt: "Switch Motion mode to Accelerated α and run the timed trial. Compare ω(t) and θ(t) with constant-ω motion." },
     ],
     energy: [
       { title: "Change angular speed", prompt: "Double angular speed at fixed inertia. Compare energy before and after." },

@@ -34,6 +34,12 @@ export const GUIDED_CHECKS: Record<Simulation["type"], GuidedCheck[]> = {
       answerIndex: 2,
       why: "Centripetal acceleration always points radially inward, toward the axis.",
     },
+    {
+      question: "In Accelerated α mode with ω₀ = 4 rad/s, α = 2 rad/s² and t = 5 s, the final ω is…",
+      options: ["10 rad/s", "14 rad/s", "20 rad/s"],
+      answerIndex: 1,
+      why: "ω(t) = ω₀ + αt = 4 + 2 × 5 = 14 rad/s.",
+    },
   ],
   energy: [
     {

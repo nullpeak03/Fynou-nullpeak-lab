@@ -43,13 +43,14 @@ const sample = (min: number, max: number, n: number, fn: (x: number) => number):
 export function getGraph(type: Simulation["type"], v: Values): GraphModel | null {
   switch (type) {
     case "kinematics": {
-      const points = sample(0.1, 2, 40, (r) => linearVelocity(r, v.omega));
+      const w = v.mode === 1 ? v.omega + v.alpha * v.duration : v.omega;
+      const points = sample(0.1, 2, 40, (r) => linearVelocity(r, w));
       return {
         title: "Linear speed vs radius (fixed ω)",
         xLabel: "r (m)",
         yLabel: "v (m/s)",
         points,
-        marker: { x: v.radius, y: linearVelocity(v.radius, v.omega) },
+        marker: { x: v.radius, y: linearVelocity(v.radius, w) },
       };
     }
     case "energy": {
