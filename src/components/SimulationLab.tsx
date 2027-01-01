@@ -21,6 +21,8 @@ import {
   tangentialAcceleration,
   torqueFromAngularVelocityChange,
 } from "@/lib/rotationalPhysics";
+import { GUIDED_CHECKS } from "@/lib/guidedChecks";
+import { liveFormulaLines } from "@/lib/liveFormula";
 
 type Values = Record<string, number>;
 
@@ -269,9 +271,12 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
   })();
 
   return (
-    <svg className="lab-stage" viewBox="0 0 500 440" role="img" aria-labelledby="stage-title stage-description">
-      <title id="stage-title">{sim.title} experiment stage</title>
-      <desc id="stage-description">{sim.summary} The model labels the objects, axes, direction markers, and measured quantities.</desc>
+    <svg
+      className="lab-stage"
+      viewBox="0 0 500 440"
+      role="img"
+      aria-label={`${sim.title} experiment stage. ${sim.summary} The model labels objects, axes, direction markers, and measured quantities.`}
+    >
       <defs>
         <radialGradient id="stage-background"><stop offset="0" stopColor="#173657" /><stop offset="1" stopColor="#091525" /></radialGradient>
         <marker id="arrow-velocity" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64dfb4" /></marker>
@@ -292,6 +297,9 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
   const [copied, setCopied] = useState(false);
   const [shareError, setShareError] = useState("");
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [presenting, setPresenting] = useState(false);
+  const shellRef = useRef<HTMLElement>(null);
   const elapsed = useRef(0);
   const timedTrial = sim.type === "torque" || sim.type === "power" || sim.type === "torque-change";
   const trialDuration = timedTrial ? values.time : null;
@@ -359,6 +367,7 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     }
   };
   const readouts = useMemo(() => calculateReadouts(sim.type, values), [sim.type, values]);
+  const liveLines = useMemo(() => liveFormulaLines(sim.type, values), [sim.type, values]);
   const guides = getGuidance(sim.type);
   const variables = getVariables(sim.type);
   const legend = getLegend(sim.type);
@@ -401,8 +410,40 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     }
   };
 
+  // Presentation Mode: native fullscreen when available, class-based fallback.
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) setPresenting(false);
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  const togglePresentation = async () => {
+    if (presenting || document.fullscreenElement) {
+      setPresenting(false);
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => undefined);
+      }
+      return;
+    }
+    setPresenting(true);
+    try {
+      await shellRef.current?.requestFullscreen();
+    } catch {
+      /* iOS Safari / embedded webviews: class-based presentation still works. */
+    }
+  };
+
+  const currentCheck = guides[guidance].check;
+  const currentAnswer = answers[guidance];
+
   return (
-    <section className="lab-shell" aria-labelledby="lab-heading">
+    <section
+      ref={shellRef}
+      className={`lab-shell${presenting ? " presentation" : ""}`}
+      aria-labelledby="lab-heading"
+    >
       <header className="lab-title">
         <div className="lab-title-copy"><span className="simulation-id">CHAPTER 1 · {sim.id}</span><h1 id="lab-heading">{sim.title}</h1></div>
         <div className="lab-actions">
@@ -410,6 +451,9 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
             ? <button type="button" className="control-button primary-control" onClick={advanceStep}>{isComplete ? "Restart experiment" : "Advance ¼ s"}</button>
             : <button type="button" className="control-button primary-control" onClick={togglePlayback} aria-pressed={running} aria-label={isComplete ? "Replay experiment" : running ? "Pause simulation" : "Play simulation"}><span aria-hidden="true">{running && !isComplete ? "Ⅱ" : "▶"}</span>{isComplete ? "Replay" : running ? "Pause" : "Play"}</button>}
           <button type="button" className="control-button" onClick={reset}>Reset</button>
+          <button type="button" className="control-button" onClick={togglePresentation} aria-pressed={presenting}>
+            {presenting ? "Exit presentation" : "Presentation"}
+          </button>
           <button type="button" className="control-button share-button" onClick={share} aria-live="polite">{copied ? "Link copied" : "Share state"}</button>
         </div>
       </header>
@@ -426,6 +470,41 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
           <section className="guided-card" aria-labelledby="guided-heading">
             <div className="guided-head"><div><span>Guided exploration</span><h2 id="guided-heading">{guides[guidance].title}</h2></div><b>{guidance + 1} of {guides.length}</b></div>
             <p>{guides[guidance].prompt}</p>
+            {currentCheck ? (
+              <div className="check-block">
+                <p className="check-question">{currentCheck.question}</p>
+                <div className="check-options" role="group" aria-label="Check your understanding">
+                  {currentCheck.options.map((option, optionIndex) => {
+                    const answered = currentAnswer !== undefined;
+                    const isCorrect = optionIndex === currentCheck.answerIndex;
+                    const isChosen = currentAnswer === optionIndex;
+                    let stateClass = "check-option";
+                    if (answered && isCorrect) stateClass += " is-correct";
+                    else if (answered && isChosen) stateClass += " is-incorrect";
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className={stateClass}
+                        aria-pressed={isChosen}
+                        disabled={answered && currentAnswer === currentCheck.answerIndex}
+                        onClick={() => setAnswers((prev) => ({ ...prev, [guidance]: optionIndex }))}
+                      >
+                        <span className="check-key">{String.fromCharCode(65 + optionIndex)}</span>
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+                {currentAnswer !== undefined ? (
+                  currentAnswer === currentCheck.answerIndex ? (
+                    <p className="check-feedback good" role="status">✓ Correct. {currentCheck.why}</p>
+                  ) : (
+                    <p className="check-feedback bad" role="status">Not quite. {currentCheck.why} Adjust the controls and try another option.</p>
+                  )
+                ) : null}
+              </div>
+            ) : null}
             <div className="guided-actions"><button type="button" disabled={guidance === 0} onClick={() => setGuidance((value) => value - 1)}>Previous prompt</button><button type="button" disabled={guidance === guides.length - 1} onClick={() => setGuidance((value) => value + 1)}>Next prompt</button></div>
           </section>
         </div>
@@ -436,9 +515,18 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
             const variable = variables[key], range = getRange(sim.type, key);
             return <Slider key={key} id={`${sim.id.replaceAll(".", "-")}-${key}`} label={variable.label} value={values[key]} unit={variable.unit} min={range.min} max={range.max} step={range.step} help={variable.help} onChange={(value) => set(key, value)} />;
           })}
-          <div className="formula-panel"><span>Physics relationship</span><strong>{sim.formula}</strong><p>{getFormulaExplanation(sim.type)}</p></div>
+          <div className="formula-panel">
+            <span>Physics relationship</span>
+            <strong>{sim.formula}</strong>
+            <div className="live-formula" aria-live="off">
+              <span className="live-formula-tag">Live substitution</span>
+              {liveLines.map((line) => <code key={line}>{line}</code>)}
+            </div>
+            <p>{getFormulaExplanation(sim.type)}</p>
+          </div>
           <div className="prediction-panel"><span>Make a prediction</span><p>{getPrediction(sim.type)}</p></div>
           <p className="source-note">{getModelAssumption(sim.type)}</p>
+          <p className="source-ref"><span>Textbook basis</span>{sim.sourceRef}</p>
         </aside>
       </div>
     </section>
@@ -656,5 +744,8 @@ function getGuidance(type: Simulation["type"]) {
       { title: "Extend the weights", prompt: "Move weights back out. Inertia rises and spin slows toward its reference value." },
     ],
   };
-  return prompts[type];
+  return prompts[type].map((step, index) => ({
+    ...step,
+    check: GUIDED_CHECKS[type]?.[index],
+  }));
 }

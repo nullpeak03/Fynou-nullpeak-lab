@@ -16,7 +16,7 @@ export default async function SimulationPage({ params }: { params: Promise<{ id:
       <nav className="lab-breadcrumb" aria-label="Breadcrumb">
         <Link href="/simulations">Rotational Dynamics</Link><span>/</span><b>{sim.id}</b>
       </nav>
-      <SimulationLab sim={sim} />
+      <SimulationLab key={sim.id} sim={sim} />
     </main>
   );
 }

@@ -1,0 +1,25 @@
+# Guided-mode authoring format — worked EXAMPLE (draft, validate vs CDC textbook before use)
+# Spec: docs/04-simulation-template-spec.md
+simulation:
+  id: "1.7.3"
+  title: "Principle of Conservation of Angular Momentum"
+  renderer: "three"            # 3D skater: arms-in/out changes moment of inertia
+  source_ref: "CDC Grade 12 Physics, Ch.1 — to be pinned to exact section/page in Phase 1"
+  params:
+    - { key: arms_extension, label: "Arms extension", unit: "fraction", min: 0, max: 1, step: 0.01, default: 0.7 }
+    - { key: initial_omega, label: "Initial angular velocity", unit: "rad/s", min: 1, max: 10, step: 0.1, default: 4 }
+  formulas:
+    - latex: "L = I\\omega = \\text{constant}"
+      substitutions: ["I", "omega", "L"]
+guided:
+  - prompt: "Spin the skater, then pull the arms fully in. What happens to the spin rate?"
+    hint: "Watch I fall — with no external torque, L must stay constant."
+    check:
+      question: "Pulling arms in decreases I, so omega must…"
+      options: ["Decrease", "Increase", "Stay the same"]
+      answerIndex: 1
+  - prompt: "Extend the arms halfway. Compare omega and L with the arms-in state."
+    check:
+      question: "With no external torque, angular momentum L…"
+      options: ["Increases", "Decreases", "Remains constant"]
+      answerIndex: 2

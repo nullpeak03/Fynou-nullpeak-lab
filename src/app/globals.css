@@ -199,3 +199,54 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+/* Live formula companion */
+.live-formula { margin-top: 12px; display: grid; gap: 6px; }
+.live-formula-tag { color: #1687a8; font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.live-formula code {
+  display: block; background: #0b1f30; color: #c4f1ff; border: 1px solid #1d4258;
+  border-radius: 6px; padding: 7px 9px; font-size: 11.5px; line-height: 1.5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: nowrap; overflow-x: auto;
+}
+
+/* Guided MCQ checks */
+.check-block { margin: 2px 0 12px; padding: 12px; border: 1px solid #e2eaf0; border-radius: 8px; background: #fbfdff; }
+.check-question { margin: 0 0 10px; color: #22384c; font-size: 13px; font-weight: 750; line-height: 1.55; }
+.check-options { display: grid; gap: 8px; }
+.check-option {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  border: 1px solid var(--line); background: #fff; border-radius: 8px;
+  padding: 9px 11px; font-size: 12.5px; font-weight: 600; color: #33485c;
+}
+.check-option:hover:not(:disabled) { border-color: var(--cyan-strong); background: #f4fbfd; }
+.check-option:disabled { cursor: default; }
+.check-key { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #eef5f9; color: #2a6f8c; font-size: 11px; font-weight: 900; }
+.check-option.is-correct { border-color: #1f9d6e; background: #e9f9f2; color: #146c4c; }
+.check-option.is-correct .check-key { background: #1f9d6e; color: #fff; }
+.check-option.is-incorrect { border-color: #e0857d; background: #fdf0ef; color: #9c3b34; }
+.check-option.is-incorrect .check-key { background: #e0857d; color: #fff; }
+.check-feedback { margin: 10px 0 0; font-size: 12px; line-height: 1.6; }
+.check-feedback.good { color: #147a55; }
+.check-feedback.bad { color: #a23c34; }
+
+/* Textbook source reference */
+.source-ref { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #d7e2ea; color: #6b7d8d; font-size: 10px; line-height: 1.65; }
+.source-ref span { display: block; margin-bottom: 3px; color: #1687a8; font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+
+/* Classroom Presentation Mode */
+.lab-shell.presentation .lab-layout { grid-template-columns: minmax(0, 1fr); }
+.lab-shell.presentation .control-panel,
+.lab-shell.presentation .guided-card,
+.lab-shell.presentation .stage-legend,
+.lab-shell.presentation .stage-heading p,
+.lab-shell.presentation .readout-heading p { display: none; }
+.lab-shell.presentation .experiment-column { border-right: 0; padding: 18px 28px 28px; }
+.lab-shell.presentation .stage-card { height: min(60vh, 700px); aspect-ratio: auto; }
+.lab-shell.presentation .readout-strip { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.lab-shell.presentation .readout-card strong { font-size: 22px; }
+.lab-shell.presentation .lab-title { position: sticky; top: 0; z-index: 5; background: #fff; }
+.lab-shell:fullscreen { overflow: auto; border-radius: 0; }
+.lab-shell:fullscreen .stage-card { height: calc(100vh - 320px); min-height: 360px; }
+.lab-shell:fullscreen .readout-card strong { font-size: 20px; }
+.lab-shell:fullscreen .experiment-column { max-width: 1100px; margin: 0 auto; width: 100%; }
