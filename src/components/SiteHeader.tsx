@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ModeSwitch } from "@/components/portal/Mode";
 
 const NAV_ITEMS = [
   { href: "/simulations", label: "Simulations" },
@@ -60,6 +61,9 @@ export default function SiteHeader() {
         ))}
       </nav>
 
+      <div className="nav-mode">
+        <ModeSwitch id="nav-mode" />
+      </div>
       <Link className="nav-cta" href="/simulations">
         Explore physics
       </Link>
@@ -89,6 +93,9 @@ export default function SiteHeader() {
               </Link>
             ))}
           </nav>
+          <div className="mobile-nav-mode">
+            <ModeSwitch id="mobile-mode" />
+          </div>
           <Link className="button primary mobile-nav-cta" href="/simulations">
             Explore physics →
           </Link>

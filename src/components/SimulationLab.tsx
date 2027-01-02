@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Simulation } from "@/lib/simulations";
 import {
   SKATER_BODY_INERTIA,
   SKATER_REFERENCE_RADIUS,
@@ -24,9 +23,13 @@ import {
 import { GUIDED_CHECKS } from "@/lib/guidedChecks";
 import LiveGraph from "./LiveGraph";
 import FormulaCard from "./formula/FormulaCard";
+import { LessonStrip, LessonPager } from "./LessonNav";
+import { useMode } from "@/components/portal/Mode";
 import { getGraph } from "@/lib/graphs";
 import { PRESETS, WORKED_EXAMPLES } from "@/lib/presets";
 import { fmt } from "@/lib/format";
+import type { Simulation } from "@/lib/simulations";
+import { saveLastVisited, usePracticed } from "@/lib/progress";
 
 type Values = Record<string, number>;
 
@@ -356,7 +359,19 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
   );
 }
 
-export default function SimulationLab({ sim }: { sim: Simulation }) {
+export default function SimulationLab({ sim, teacherTip }: { sim: Simulation; teacherTip?: string }) {
+  const { mode, forceHideAnswers, guidedRequested } = useMode();
+  const teacherTools = mode === "teacher" && !forceHideAnswers;
+  const { ids: practicedIds, toggle: togglePracticed } = usePracticed();
+  const isPracticed = practicedIds.includes(sim.id);
+
+  const [teacherReveal, setTeacherReveal] = useState<Record<number, boolean>>({});
+  const [homeworkOpen, setHomeworkOpen] = useState(false);
+  const [hwHide, setHwHide] = useState(true);
+  const [hwGuided, setHwGuided] = useState(false);
+  const [hwCopied, setHwCopied] = useState(false);
+  const [guidedHighlight, setGuidedHighlight] = useState(false);
+
   const [values, setValues] = useState<Values>(defaults[sim.type]);
   const [running, setRunning] = useState(true);
   const [guidance, setGuidance] = useState(0);
@@ -400,6 +415,33 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     setCompleted(false);
     setTrialNonce((n) => n + 1);
   }, [sim.type]);
+
+  // Local-only "last opened" for the portal Continue card.
+  useEffect(() => {
+    saveLastVisited({ code: sim.id, title: sim.title });
+  }, [sim.id, sim.title]);
+
+  // Shared-homework query flags (spec 07): ?guided=1 highlights Guided Mode.
+  useEffect(() => {
+    if (!guidedRequested) return;
+    setGuidedHighlight(true);
+    const el = document.querySelector(".guided-card");
+    el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const t = window.setTimeout(() => setGuidedHighlight(false), 4500);
+    return () => window.clearTimeout(t);
+  }, [guidedRequested]);
+
+  // ?project=1 opens the distraction-free presentation view on load.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("project") === "1") {
+      setPresenting(true);
+      shellRef.current?.requestFullscreen?.().catch(() => undefined);
+    }
+    if (params.get("homework") === "1") setHomeworkOpen(true);
+    // Run once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const updateUrl = (nextValues: Values) => {
     const query = new URLSearchParams();
@@ -497,6 +539,26 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     }
   };
 
+  // Teacher homework builder (spec 07 §3): current state + Student Mode +
+  // optional answer-lock / guided flags. Capped at these 3 toggles.
+  const buildHomeworkUrl = () => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) params.set(key, String(value));
+    params.set("mode", "student");
+    if (hwHide) params.set("hideAnswers", "1");
+    if (hwGuided) params.set("guided", "1");
+    return `${window.location.origin}/simulations/${sim.id}?${params.toString()}`;
+  };
+  const copyHomework = async () => {
+    try {
+      await navigator.clipboard.writeText(buildHomeworkUrl());
+      setHwCopied(true);
+      window.setTimeout(() => setHwCopied(false), 2200);
+    } catch {
+      setHwCopied(false);
+    }
+  };
+
   // Presentation Mode: native fullscreen when available, class-based fallback.
   useEffect(() => {
     const onFullscreenChange = () => {
@@ -524,6 +586,7 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
 
   const currentCheck = guides[guidance].check;
   const currentAnswer = answers[guidance];
+  const stepRevealed = !!teacherReveal[guidance];
 
   return (
     <section
@@ -531,6 +594,7 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
       className={`lab-shell${presenting ? " presentation" : ""}`}
       aria-labelledby="lab-heading"
     >
+      {teacherTools ? <LessonStrip simId={sim.id} /> : null}
       <header className="lab-title">
         <div className="lab-title-copy"><span className="simulation-id">CHAPTER 1 · {sim.id}</span><h1 id="lab-heading">{sim.title}</h1></div>
         <div className="lab-actions">
@@ -544,13 +608,48 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
               )}
               {isComplete ? "Replay" : running ? "Pause" : "Play"}
             </button>}
-          <button type="button" className="control-button" onClick={reset}>Reset</button>
+          <button type="button" className="control-button" onClick={reset}>{teacherTools ? "Reset demo" : "Reset"}</button>
           <button type="button" className="control-button" onClick={togglePresentation} aria-pressed={presenting}>
-            {presenting ? "Exit presentation" : "Presentation"}
+            {presenting ? "Exit presentation" : teacherTools ? "⛶ Project" : "Presentation"}
           </button>
+          <button
+            type="button"
+            className={`control-button practiced-toggle${isPracticed ? " is-done" : ""}`}
+            aria-pressed={isPracticed}
+            onClick={() => togglePracticed(sim.id)}
+            title="Save a Practiced checkmark on this device"
+          >
+            {isPracticed ? "✓ Practiced" : "Mark practiced"}
+          </button>
+          {teacherTools ? (
+            <button type="button" className="control-button" aria-pressed={homeworkOpen} onClick={() => setHomeworkOpen((v) => !v)}>
+              📋 Homework link
+            </button>
+          ) : null}
           <button type="button" className="control-button share-button" onClick={share} aria-live="polite">{copied ? "Link copied" : "Share state"}</button>
         </div>
       </header>
+      {teacherTools && homeworkOpen ? (
+        <div className="homework-panel" role="region" aria-label="Homework link builder">
+          <div className="hw-head">
+            <b>Homework Share Link</b>
+            <button type="button" className="hw-close" aria-label="Close homework builder" onClick={() => setHomeworkOpen(false)}>✕</button>
+          </div>
+          <label className="hw-toggle">
+            <input type="checkbox" checked={hwHide} onChange={(e) => setHwHide(e.target.checked)} />
+            Lock answers until the student attempts them (<code>?hideAnswers=1</code>)
+          </label>
+          <label className="hw-toggle">
+            <input type="checkbox" checked={hwGuided} onChange={(e) => setHwGuided(e.target.checked)} />
+            Auto-open the Guided Experiment (<code>?guided=1</code>)
+          </label>
+          <p className="hw-note">The link forces Student Mode and restores this exact simulation state.</p>
+          <code className="hw-url">{buildHomeworkUrl()}</code>
+          <button type="button" className="control-button primary-control" onClick={copyHomework}>
+            {hwCopied ? "✓ Copied homework link" : "Copy homework link"}
+          </button>
+        </div>
+      ) : null}
       {shareError && <p className="motion-notice" role="status">{shareError}</p>}
       {reducedMotion && <p className="motion-notice" role="status">Reduced motion is enabled. Use “Advance ¼ s” to move the experiment step by step.</p>}
 
@@ -562,7 +661,19 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
           <div className="readout-heading"><h2>Live measurements</h2><p>Each value updates when you change a control.</p></div>
           <div className="readout-strip" aria-live="polite">{readouts.map((item) => <div className="readout-card" key={item.label}><span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small></div>)}</div>
           {graph ? <LiveGraph graph={graph} /> : null}
-          <section className="guided-card" aria-labelledby="guided-heading">
+          <section className={`guided-card${guidedHighlight ? " guided-highlight" : ""}`} aria-labelledby="guided-heading">
+            {teacherTools ? (
+              <div className="guided-teacher-bar">
+                <button
+                  type="button"
+                  className={`reveal-btn${stepRevealed ? " is-on" : ""}`}
+                  aria-pressed={stepRevealed}
+                  onClick={() => setTeacherReveal((prev) => ({ ...prev, [guidance]: !prev[guidance] }))}
+                >
+                  {stepRevealed ? "🙈 Hide answer" : "👁 Reveal answer"}
+                </button>
+              </div>
+            ) : null}
             <div className="guided-head"><div><span>Guided exploration</span><h2 id="guided-heading">{guides[guidance].title}</h2></div>
               <div className="guided-progress" aria-label={`Step ${guidance + 1} of ${guides.length}`}>
                 {guides.map((g, i) => (
@@ -584,7 +695,7 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
                     const isCorrect = optionIndex === currentCheck.answerIndex;
                     const isChosen = currentAnswer === optionIndex;
                     let stateClass = "check-option";
-                    if (answered && isCorrect) stateClass += " is-correct";
+                    if ((answered || stepRevealed) && isCorrect) stateClass += " is-correct";
                     else if (answered && isChosen) stateClass += " is-incorrect";
                     return (
                       <button
@@ -607,6 +718,10 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
                   ) : (
                     <p className="check-feedback bad" role="status">Not quite. {currentCheck.why} Adjust the controls and try another option.</p>
                   )
+                ) : stepRevealed ? (
+                  <p className="check-feedback good" role="status">
+                    ✓ Correct answer: {currentCheck.options[currentCheck.answerIndex]}. {currentCheck.why}
+                  </p>
                 ) : null}
               </div>
             ) : null}
@@ -709,8 +824,15 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
           <div className="prediction-panel"><span>Make a prediction</span><p>{getPrediction(sim.type)}</p></div>
           <p className="source-note">{getModelAssumption(sim.type)}</p>
           <p className="source-ref"><span>Textbook basis</span>{sim.sourceRef}</p>
+          {teacherTools && teacherTip ? (
+            <div className="teaching-note">
+              <span>NEB / IOE Teaching Note</span>
+              <p>💡 {teacherTip}</p>
+            </div>
+          ) : null}
         </aside>
       </div>
+      <LessonPager simId={sim.id} />
     </section>
   );
 }

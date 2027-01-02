@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import SwRegister from "@/components/SwRegister";
 import SiteHeader from "@/components/SiteHeader";
+import { ModeProvider } from "@/components/portal/Mode";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fynou-nullpeak-lab.vercel.app";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <ModeProvider>
         <SiteHeader />
         {children}
         <footer className="footer">
@@ -70,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </nav>
         </footer>
         <SwRegister />
+        </ModeProvider>
       </body>
     </html>
   );

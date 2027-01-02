@@ -6,6 +6,8 @@ export interface CurriculumEntry {
   level: "section" | "subtopic";
   simulation: boolean;
   slug: string;
+  cdc_pages?: string;
+  teacher_tip?: string;
 }
 export interface CurriculumChapter {
   id: string;

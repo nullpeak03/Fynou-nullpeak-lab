@@ -44,6 +44,12 @@ export default async function SimulationPage({ params }: { params: Promise<{ id:
   if (!sim) notFound();
 
   const location = findByNumber(id);
+  // Spec 07 Topic level: x.y parent group for x.y.z simulations. Section-level
+  // leaf sims (1.2, 1.5, 1.6) collapse the duplicate topic==code crumb.
+  const topicCode = id.split(".").length === 3 ? id.split(".").slice(0, 2).join(".") : null;
+  const topicTitle = topicCode
+    ? location?.chapter.entries.find((e) => e.number === topicCode)?.title ?? topicCode
+    : null;
 
   return (
     <main className="lab-page">
@@ -61,6 +67,12 @@ export default async function SimulationPage({ params }: { params: Promise<{ id:
             <Link href={`/curriculum#chapter-${location.chapter.number}`}>
               Ch {location.chapter.number} · {location.chapter.title}
             </Link>
+            {topicCode ? (
+              <>
+                <span>/</span>
+                <span className="bc-topic">{topicCode} · {topicTitle}</span>
+              </>
+            ) : null}
             <span>/</span>
             <b>{sim.id}</b>
           </>
@@ -73,7 +85,7 @@ export default async function SimulationPage({ params }: { params: Promise<{ id:
           </>
         )}
       </nav>
-      <SimulationLab key={sim.id} sim={sim} />
+      <SimulationLab key={sim.id} sim={sim} teacherTip={location?.entry.teacher_tip} />
       {sim.id === "1.2" ? <RollingMotionPanel /> : null}
     </main>
   );
