@@ -5,6 +5,7 @@ import SimulationLab from "@/components/SimulationLab";
 import RollingMotionPanel from "@/components/RollingMotionPanel";
 import { CHAPTER_ONE } from "@/lib/simulations";
 import { findByNumber } from "@/lib/curriculum";
+import { slugify } from "@/lib/portal";
 
 export function generateStaticParams() {
   return CHAPTER_ONE.map((sim) => ({ id: sim.id }));
@@ -56,15 +57,17 @@ export default async function SimulationPage({ params }: { params: Promise<{ id:
       <nav className="lab-breadcrumb" aria-label="Breadcrumb">
         <Link href="/">FYNOU</Link>
         <span>/</span>
-        <Link href="/curriculum">Grade 12 Physics</Link>
+        <Link href="/simulations/class/grade-12">Grade 12</Link>
+        <span>/</span>
+        <Link href="/simulations/class/grade-12/physics">Physics</Link>
         {location ? (
           <>
             <span>/</span>
-            <Link href={`/curriculum#unit-${location.unit.number}`}>
+            <Link href={`/simulations/class/grade-12/physics/unit-${location.unit.number}-${slugify(location.unit.title)}`}>
               Unit {location.unit.number} · {location.unit.title}
             </Link>
             <span>/</span>
-            <Link href={`/curriculum#chapter-${location.chapter.number}`}>
+            <Link href={`/simulations/class/grade-12/physics/unit-${location.unit.number}-${slugify(location.unit.title)}/ch-${location.chapter.number}-${slugify(location.chapter.title)}`}>
               Ch {location.chapter.number} · {location.chapter.title}
             </Link>
             {topicCode ? (
