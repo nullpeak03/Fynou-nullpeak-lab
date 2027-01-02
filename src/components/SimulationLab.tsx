@@ -26,6 +26,7 @@ import LiveGraph from "./LiveGraph";
 import FormulaCard from "./formula/FormulaCard";
 import { getGraph } from "@/lib/graphs";
 import { PRESETS, WORKED_EXAMPLES } from "@/lib/presets";
+import { fmt } from "@/lib/format";
 
 type Values = Record<string, number>;
 
@@ -87,6 +88,7 @@ function Slider({
         <output htmlFor={id}>{displayedValue}</output>
       </label>
       <input id={id} name={id} type="range" min={min} max={max} step={step} value={value}
+        aria-label={label}
         onChange={(event) => onChange(Number(event.target.value))}
         aria-valuetext={displayedValue} />
       <div className="range-limits" aria-hidden="true"><span>{id.endsWith("-axis") ? "Centre" : min}</span><span>{id.endsWith("-axis") ? "End" : `${max} ${unit}`}</span></div>
@@ -156,7 +158,7 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
         <circle cx={cx} cy={cy} r={innerRadius} fill="none" stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="4 5" opacity={0.75} />
         {trail.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#38bdf8" opacity={p.opacity} />)}
         <line x1={cx} y1={cy} x2={x} y2={y} className="radius-line" />
-        <circle cx={xi} cy={yi} r={5.5} fill="#f59e0b" stroke="#ffe3a3" strokeWidth={2} />
+        <circle cx={xi} cy={yi} r={5.5} fill="#c084fc" stroke="#ecd9ff" strokeWidth={2} />
         <circle cx={x} cy={y} r={Math.max(5, Math.min(18, radius * 0.2))} className="moving-mass" />
         {Math.abs(omegaNow) > 0.02 && arrow(xi, yi, xi + Math.sin(theta) * tangent * 0.5 * direction, yi - Math.cos(theta) * tangent * 0.5 * direction, "#64dfb4", "arrow-velocity", 3)}
         {Math.abs(omegaNow) > 0.02 && arrow(x, y, x + Math.sin(theta) * tangent * direction, y - Math.cos(theta) * tangent * direction, "#64dfb4", "arrow-velocity")}
@@ -177,13 +179,13 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
       return <>
         <circle cx={cx} cy={cy} r="132" className="orbit-line" />
         <g className="spinning-disc" style={{ transform: `rotate(${theta * 180 / Math.PI}deg)` }}>
-          <circle cx={cx} cy={cy} r="112" className="flywheel" />
+          <circle cx={cx} cy={cy} r="100" className="flywheel" />
           {[0, 45, 90, 135].map((deg) => <line key={deg} x1={cx - 98} y1={cy} x2={cx + 98} y2={cy} className="spoke" transform={`rotate(${deg} ${cx} ${cy})`} />)}
           <circle cx={cx + 84} cy={cy} r="15" className="moving-mass" /><circle cx={cx} cy={cy} r="16" className="flywheel-hub" />
         </g>
         {label(250, 70, `Rotating flywheel · ω = ${values.omega.toFixed(2)} rad/s`)}
-        <rect x="105" y="330" width="290" height="12" rx="6" className="energy-track" />
-        <rect x="105" y="330" width={Math.max(3, Math.min(290, (290 * total) / energyScaleMax))} height="12" rx="6" className="energy-total" />
+        <rect x="105" y="345" width="290" height="12" rx="6" className="energy-track" />
+        <rect x="105" y="345" width={Math.max(3, Math.min(290, (290 * total) / energyScaleMax))} height="12" rx="6" className="energy-total" />
         {label(250, 375, `Rotational kinetic energy = ${total.toFixed(2)} J`)}
         {label(250, 402, "Energy scale: 0–1000 J  ·  KE increases with ω²", "#9fb3c3")}
       </>;
@@ -197,7 +199,7 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
           return <circle key={i} cx={cx + radius * Math.cos(a)} cy={cy + radius * Math.sin(a)} r={Math.max(3, Math.min(13, radius * 0.18))} className="gyration-mass" />;
         })}
         <line x1={cx} y1={cy} x2={cx + radius} y2={cy} className="radius-line" />
-        {label(250, 70, `Radius of gyration K = ${k.toFixed(3)} m`, "#67e8f9")}
+        {label(250, 70, `Radius of gyration K = ${fmt(k, 3)} m`, "#67e8f9")}
         {label(250, 380, "K is the equivalent distance of the mass from the axis")}
         {label(250, 405, `I = MK² = ${values.inertia.toFixed(2)} kg·m²`, "#9fb3c3")}
       </>;
@@ -219,7 +221,7 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
         </g>
         <circle cx={pivot} cy="220" r="18" className="pivot" />
         {label(250, 72, end ? "Pivot at one end" : "Pivot through the centre")}
-        {label(250, 390, `I = ${end ? "ML²/3" : "ML²/12"} = ${inertia.toFixed(3)} kg·m²`, "#67e8f9")}
+        {label(250, 390, `I = ${end ? "ML²/3" : "ML²/12"} = ${fmt(inertia, 3)} kg·m²`, "#67e8f9")}
         {label(250, 414, "Uniform rod · length shown to scale · pivot marked in cyan", "#9fb3c3")}
       </>;
     }
@@ -229,9 +231,9 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
       // Map d ∈ [0.20, 0.70] m onto an on-stage arm radius inside the platform.
       const arm = 48 + (values.distance / SKATER_REFERENCE_RADIUS) * 102;
       return <>
-        <circle cx="250" cy="228" r="168" fill="#0c1d31" stroke="#24516f" strokeWidth="2" strokeDasharray="7 9" />
+        <circle cx="250" cy="228" r="158" fill="#0c1d31" stroke="#24516f" strokeWidth="2" strokeDasharray="7 9" />
         <circle cx="250" cy="228" r="118" fill="none" stroke="#16324c" strokeWidth="2" />
-        <path d="M 250 78 A 150 150 0 0 1 380 153" fill="none" stroke="#67e8f9" strokeWidth="3" markerEnd="url(#arrow-velocity)" opacity="0.85" />
+        <path d="M 250 78 A 150 150 0 0 0 120 153" fill="none" stroke="#67e8f9" strokeWidth="3" markerEnd="url(#arrow-velocity)" opacity="0.85" />
         <g transform={`rotate(${thetaDeg.toFixed(2)} 250 228)`}>
           <line x1="238" y1="252" x2="226" y2="302" className="skater-leg" />
           <line x1="262" y1="252" x2="274" y2="302" className="skater-leg" />
@@ -243,8 +245,8 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
           <circle cx={250 + arm} cy="228" r="18" className="hand-weight" />
         </g>
         {label(250, 40, `⊙ L = ${state.angularMomentum.toFixed(2)} kg·m²/s`, "#67e8f9")}
-        {label(250, 394, `I = ${state.inertia.toFixed(2)} kg·m²   ·   ω = ${state.angularVelocity.toFixed(2)} rad/s`)}
-        {label(250, 418, "Top view: pulling weights toward the axis lowers I and raises ω", "#9fb3c3")}
+        {label(250, 406, `I = ${state.inertia.toFixed(2)} kg·m²   ·   ω = ${state.angularVelocity.toFixed(2)} rad/s`)}
+        {label(250, 430, "Top view: pulling weights toward the axis lowers I and raises ω", "#9fb3c3")}
       </>;
     }
     if (sim.type === "torque-change") {
@@ -269,7 +271,7 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
       </>;
     }
     const rate = sim.type === "momentum" ? values.omega : sim.type === "power" ? values.angle * Math.PI / (180 * values.time) : 2.4;
-    const theta = angle(rate), radius = sim.type === "torque" ? 126 : 144;
+    const theta = angle(rate), radius = sim.type === "torque" ? 126 : 124;
     const x = cx + radius * Math.cos(theta), y = cy + radius * Math.sin(theta);
     if (sim.type === "power") {
       const targetAngle = values.angle * Math.PI / 180;
@@ -286,8 +288,8 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
           <circle cx={cx} cy={cy} r="17" className="flywheel-hub" />
         </g>
         {label(250, 68, `θ = ${currentAngle.toFixed(0)}° / ${values.angle.toFixed(0)}°  ·  ${values.time.toFixed(1)} s`, "#67e8f9")}
-        <rect x="105" y="330" width="290" height="12" rx="6" className="energy-track" />
-        <rect x="105" y="330" width={290 * progress} height="12" rx="6" className="energy-total" />
+        <rect x="105" y="345" width="290" height="12" rx="6" className="energy-track" />
+        <rect x="105" y="345" width={290 * progress} height="12" rx="6" className="energy-total" />
         {label(250, 390, `Work by applied torque = ${currentWork.toFixed(2)} J`)}
         {label(250, 414, `${values.torque > 0 ? "⊙" : "—"} τ = ${values.torque.toFixed(0)} N·m  ·  average power = ${power.toFixed(2)} W`, "#f18b82")}
       </>;
@@ -299,7 +301,7 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
       const radius = values.radius * 45;
       const x = cx + radius * Math.cos(theta), y = cy + radius * Math.sin(theta);
       const force = values.torque / values.radius;
-      const forceLength = Math.min(48, Math.max(12, 8 + force * 0.08));
+      const forceLength = Math.min(66, Math.max(24, 16 + force * 0.12));
       const progress = elapsed / values.time;
       return <>
         <circle cx={cx} cy={cy} r="145" className="orbit-line" />
@@ -310,9 +312,9 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
         </g>
         <line x1={cx} y1={cy} x2={x} y2={y} className="radius-line" />
         <circle cx={x} cy={y} r="9" className="moving-mass" />
-        {values.torque !== 0 && arrow(x, y, x + Math.sin(theta) * forceLength * Math.sign(values.torque), y - Math.cos(theta) * forceLength * Math.sign(values.torque), "#f18b82", "arrow-torque", 4)}
-        {label(250, 70, `α = ${alpha.toFixed(2)} rad/s²  ·  ω(t) = ${(alpha * elapsed).toFixed(2)} rad/s`, "#f18b82")}
-        {label(250, 96, `${values.torque > 0 ? "⊙" : "—"} τ = ${values.torque.toFixed(1)} N·m`, "#f18b82")}
+        {values.torque !== 0 && arrow(x, y, x + Math.sin(theta) * forceLength * Math.sign(values.torque), y - Math.cos(theta) * forceLength * Math.sign(values.torque), "#f18b82", "arrow-torque", 5)}
+        {label(250, 52, `α = ${alpha.toFixed(2)} rad/s²  ·  ω(t) = ${(alpha * elapsed).toFixed(2)} rad/s`, "#f18b82")}
+        {label(250, 74, `${values.torque > 0 ? "⊙" : "⊗"} τ = ${values.torque.toFixed(2)} N·m`, "#f18b82")}
         <rect x="105" y="365" width="290" height="7" rx="3.5" className="energy-track" />
         <rect x="105" y="365" width={290 * progress} height="7" rx="3.5" className="energy-total" />
         {label(250, 390, `Fₜ = τ/r = ${force.toFixed(2)} N  ·  r = ${values.radius.toFixed(2)} m`)}
@@ -333,15 +335,15 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
   return (
     <svg
       className="lab-stage"
-      viewBox="0 0 500 440"
+      viewBox="0 0 500 470"
       role="img"
       aria-label={`${sim.title} experiment stage. ${sim.summary} The model labels objects, axes, direction markers, and measured quantities.`}
     >
       <defs>
         <radialGradient id="stage-background"><stop offset="0" stopColor="#173657" /><stop offset="1" stopColor="#091525" /></radialGradient>
-        <marker id="arrow-velocity" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64dfb4" /></marker>
-        <marker id="arrow-acceleration" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f18b82" /></marker>
-        <marker id="arrow-torque" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#f18b82" /></marker>
+        <marker id="arrow-velocity" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#64dfb4" /></marker>
+        <marker id="arrow-acceleration" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#f18b82" /></marker>
+        <marker id="arrow-torque" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#f18b82" /></marker>
       </defs>
       <rect width="500" height="440" fill="url(#stage-background)" /><path d="M0 360 H500" className="stage-ground" />
       {content}
@@ -468,10 +470,20 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
     }
     setAdvanceNonce((n) => n + 1);
   };
+  // Share links always encode the COMPLETE current state (even values equal
+  // to defaults) so the copied URL restores exactly what the student sees.
+  const buildShareUrl = () => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) params.set(key, String(value));
+    return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+  };
+
   const share = async () => {
     setShareError("");
+    const url = buildShareUrl();
+    window.history.replaceState(null, "", url);
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -519,7 +531,14 @@ export default function SimulationLab({ sim }: { sim: Simulation }) {
         <div className="lab-actions">
           {reducedMotion
             ? <button type="button" className="control-button primary-control" onClick={advanceStep}>{isComplete ? "Restart experiment" : "Advance ¼ s"}</button>
-            : <button type="button" className="control-button primary-control" onClick={togglePlayback} aria-pressed={running} aria-label={isComplete ? "Replay experiment" : running ? "Pause simulation" : "Play simulation"}><span aria-hidden="true">{running && !isComplete ? "Ⅱ" : "▶"}</span>{isComplete ? "Replay" : running ? "Pause" : "Play"}</button>}
+            : <button type="button" className="control-button primary-control" onClick={togglePlayback} aria-pressed={running} aria-label={isComplete ? "Replay experiment" : running ? "Pause simulation" : "Play simulation"}>
+              {running && !isComplete ? (
+                <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1" fill="currentColor" /><rect x="7" y="1.5" width="3" height="9" rx="1" fill="currentColor" /></svg>
+              ) : (
+                <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6 L10.4 6 L3 10.4 Z" fill="currentColor" /></svg>
+              )}
+              {isComplete ? "Replay" : running ? "Pause" : "Play"}
+            </button>}
           <button type="button" className="control-button" onClick={reset}>Reset</button>
           <button type="button" className="control-button" onClick={togglePresentation} aria-pressed={presenting}>
             {presenting ? "Exit presentation" : "Presentation"}
@@ -749,14 +768,14 @@ function calculateReadouts(type: Simulation["type"], v: Values) {
     { label: "Angular momentum, L", value: `${angularMomentum(v.inertia, v.omega).toFixed(2)} kg·m²/s`, detail: "Rotational momentum about the axis" },
   ];
   if (type === "gyration") return [
-    { label: "Radius of gyration, K", value: `${radiusOfGyration(v.inertia, v.mass).toFixed(3)} m`, detail: "Equivalent distance of the mass from the axis" },
-    { label: "Moment of inertia, I", value: `${v.inertia.toFixed(2)} kg·m²`, detail: "Resistance to change in rotation" },
+    { label: "Radius of gyration, K", value: `${fmt(radiusOfGyration(v.inertia, v.mass), 3)} m`, detail: "Equivalent distance of the mass from the axis" },
+    { label: "Moment of inertia, I", value: `${fmt(v.inertia, 2)} kg·m²`, detail: "Resistance to change in rotation" },
   ];
   if (type === "rod") {
     const i = rodMomentOfInertia(v.mass, v.length, v.axis > 0.5 ? "end" : "centre");
     return [
-      { label: "Moment of inertia, I", value: `${i.toFixed(3)} kg·m²`, detail: v.axis > 0.5 ? "Axis through one end" : "Axis through the centre" },
-      { label: "Radius of gyration, K", value: `${radiusOfGyration(i, v.mass).toFixed(3)} m`, detail: "Equivalent mass-distribution radius" },
+      { label: "Moment of inertia, I", value: `${fmt(i, 3)} kg·m²`, detail: v.axis > 0.5 ? "Axis through one end" : "Axis through the centre" },
+      { label: "Radius of gyration, K", value: `${fmt(radiusOfGyration(i, v.mass), 3)} m`, detail: "Equivalent mass-distribution radius" },
     ];
   }
   if (type === "torque") {
@@ -795,25 +814,55 @@ function calculateReadouts(type: Simulation["type"], v: Values) {
 }
 
 function getLegend(type: Simulation["type"]) {
-  const items = [{ color: "legend-amber", text: "Moving mass / body" }];
-  items.push({
-    color: "legend-cyan",
-    text: type === "conservation" ? "Angular momentum axis" : "Axis / distance",
-  });
-  if (type === "kinematics") {
-    items.push(
-      { color: "legend-amber", text: "Inner point at r/2" },
-      { color: "legend-green", text: "Tangential velocity" },
-      { color: "legend-coral", text: "Centripetal acceleration" },
-    );
-  } else if (type === "torque") {
-    items.push({ color: "legend-coral", text: "Applied tangential force" });
-  } else if (type === "power" || type === "torque-change") {
-    items.push({ color: "legend-coral", text: "Torque direction" });
-  } else if (type === "momentum") {
-    items.push({ color: "legend-green", text: "Angular momentum direction" });
-  }
-  return items;
+  const L = {
+    amber: "legend-amber", cyan: "legend-cyan", green: "legend-green", coral: "legend-coral", violet: "legend-violet",
+  };
+  const legends: Record<Simulation["type"], { color: string; text: string }[]> = {
+    kinematics: [
+      { color: L.cyan, text: "Radius / axis" },
+      { color: L.amber, text: "Outer moving mass (r)" },
+      { color: L.violet, text: "Inner point (r/2)" },
+      { color: L.green, text: "Tangential velocity" },
+      { color: L.coral, text: "Centripetal acceleration" },
+    ],
+    energy: [
+      { color: L.amber, text: "Flywheel mass" },
+      { color: L.cyan, text: "Axis" },
+      { color: L.green, text: "KE energy bar" },
+    ],
+    gyration: [
+      { color: L.cyan, text: "Axis" },
+      { color: L.amber, text: "Equivalent ring masses" },
+    ],
+    rod: [
+      { color: L.amber, text: "Uniform rod" },
+      { color: L.cyan, text: "Pivot" },
+    ],
+    torque: [
+      { color: L.cyan, text: "Wheel / axis" },
+      { color: L.amber, text: "Point mass" },
+      { color: L.coral, text: "Tangential force" },
+    ],
+    power: [
+      { color: L.cyan, text: "Flywheel" },
+      { color: L.green, text: "Work progress" },
+    ],
+    momentum: [
+      { color: L.cyan, text: "Orbit / axis" },
+      { color: L.amber, text: "Moving mass" },
+      { color: L.green, text: "Angular momentum (⊙ / ⊗)" },
+    ],
+    "torque-change": [
+      { color: L.cyan, text: "Flywheel" },
+      { color: L.green, text: "ω ramp / progress" },
+    ],
+    conservation: [
+      { color: L.amber, text: "Body + hand weights" },
+      { color: L.cyan, text: "Rotation axis" },
+      { color: L.green, text: "Angular momentum" },
+    ],
+  };
+  return legends[type];
 }
 
 function getFormulaExplanation(type: Simulation["type"]) {
@@ -875,9 +924,9 @@ function getGuidance(type: Simulation["type"]) {
       { title: "Explain the square", prompt: "Use the equation to explain why a small speed increase can produce a larger energy increase." },
     ],
     gyration: [
-      { title: "Increase moment of inertia", prompt: "At fixed total mass, increase I. K increases, so the equivalent mass ring moves outward." },
-      { title: "Change total mass", prompt: "Increase mass at fixed inertia. Observe the equivalent radius change." },
-      { title: "Connect the equation", prompt: "Check that I = MK² reproduces the moment of inertia you entered." },
+      { title: "Definition of K", prompt: "Read the definition: K = √(I/M), the root-mean-square distance of the mass from the axis." },
+      { title: "Increase I at fixed M", prompt: "Keep total mass fixed and increase I. Watch K and the equivalent ring move outward." },
+      { title: "Verify with numbers", prompt: "Set M = 3 kg and I = 1.69 kg·m². Check K ≈ 0.751 m and that MK² reproduces I." },
     ],
     rod: [
       { title: "Set the centre pivot", prompt: "Start with the pivot through the centre. Observe the rod’s rotation axis." },
@@ -973,7 +1022,14 @@ function StageClock({
     let lastUiUpdate = 0;
     const tick = (now: number) => {
       if (document.visibilityState === "visible") {
-        if (previous) elapsedRef.current += Math.min((now - previous) / 1000, 0.05);
+        if (previous) {
+          const wallDt = Math.min((now - previous) / 1000, 0.05);
+          // Very short physical trials (e.g. 0.04 s per revolution) play back
+          // over a watchable 3–8 s window while physical values stay exact.
+          const playbackSeconds = duration === null ? 1 : Math.min(8, Math.max(3, duration));
+          const physicalRate = duration === null ? 1 : duration / playbackSeconds;
+          elapsedRef.current += wallDt * physicalRate;
+        }
         if (duration !== null) elapsedRef.current = Math.min(elapsedRef.current, duration);
         if (now - lastUiUpdate >= 33) {
           setTime(elapsedRef.current);

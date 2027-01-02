@@ -10,11 +10,13 @@
     "test:physics": "sh scripts/test-rotational-physics.sh"
   },
   "dependencies": {
+    "katex": "^0.16.47",
     "next": "^15.5.7",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@types/katex": "^0.16.8",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",

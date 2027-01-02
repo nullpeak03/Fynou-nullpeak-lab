@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CHAPTER_ONE } from "@/lib/simulations";
+import SimCard from "@/components/SimCard";
 
 export default function HomePage() {
   return (
@@ -31,22 +32,7 @@ export default function HomePage() {
           <Link href="/simulations" className="text-link">View all simulations <b>→</b></Link>
         </div>
         <div className="simulation-grid">
-          {CHAPTER_ONE.map((sim, index) => (
-            <Link className="simulation-card" href={`/simulations/${sim.id}`} key={sim.id}>
-              <div className={`card-preview preview-${sim.type}`}>
-                <div className="preview-grid" />
-                {sim.type === "conservation" ? <><div className="mini-chair" /><div className="mini-arm left" /><div className="mini-arm right" /><i className="mini-weight wa" /><i className="mini-weight wb" /></> :
-                 sim.type === "rod" ? <><div className="mini-rod" /><div className="mini-pivot" /></> :
-                 sim.type === "gyration" ? <><div className="mini-circle" /><div className="mini-radius" /><i className="mini-mass" /></> :
-                 sim.type === "momentum" || sim.type === "torque-change" ? <><div className="mini-wheel" /><i className="mini-arrow" /></> :
-                 sim.type === "power" ? <><div className="mini-wheel" /><i className="mini-force" /></> :
-                 sim.type === "energy" ? <><div className="mini-wheel" /><div className="energy-bars"><i /><i /><i /></div></> :
-                 <><div className="mini-disc" /><i className="mini-point" /><i className="mini-vector" /></>}
-                <span className="preview-index">{String(index + 1).padStart(2, "0")}</span>
-              </div>
-              <div className="card-body"><span className="simulation-id">{sim.id}</span><h3>{sim.title}</h3><p>{sim.summary}</p><div className="formula">{sim.formula}</div></div>
-            </Link>
-          ))}
+          {CHAPTER_ONE.map((sim, index) => <SimCard key={sim.id} sim={sim} index={index} />)}
         </div>
       </section>
 

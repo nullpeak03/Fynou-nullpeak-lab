@@ -2,11 +2,13 @@
 
 /**
  * Specialized visual Formula Companion cards — one per Chapter 1 simulation
- * type. Each card turns the live parameter state into structured comparisons,
- * equality checks, and ratio bars instead of only monospace substitution.
- * The raw algebra remains available in a collapsible <details>.
+ * type. Symbolic equations render with KaTeX; computed values use half-up
+ * formatting (src/lib/format.ts). Raw numeric substitution stays available in
+ * a collapsible <details>.
  */
 import type { Simulation } from "@/lib/simulations";
+import TeX from "@/components/TeX";
+import { fmt } from "@/lib/format";
 import { liveFormulaLines } from "@/lib/liveFormula";
 import {
   SKATER_BODY_INERTIA,
@@ -26,14 +28,18 @@ import {
 
 type V = Record<string, number>;
 
-const f1 = (n: number) => (Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(1));
-const f2 = (n: number) => n.toFixed(2);
-const f3 = (n: number) => n.toFixed(3);
+const f1 = (n: number) => fmt(n, 1);
+const f2 = (n: number) => fmt(n, 2);
+const f3 = (n: number) => fmt(n, 3);
 
 /* ---------------------------------- primitives ---------------------------------- */
 
-function Equation({ children }: { children: React.ReactNode }) {
-  return <div className="fc-equation">{children}</div>;
+function Equation({ tex }: { tex: string }) {
+  return (
+    <div className="fc-equation">
+      <TeX block>{tex}</TeX>
+    </div>
+  );
 }
 
 function StateCard({
@@ -79,14 +85,13 @@ function Hero({ value, unit, label }: { value: string; unit: string; label: stri
 function Equality({ items, okText }: { items: { label: string; value: string }[]; okText?: string }) {
   return (
     <div className="fc-equality">
-      {items.map((item, i) => (
-        <span key={item.label} className="fc-eq-item">
-          <small>{item.label}</small>
-          <b>{item.value}</b>
-          {i < items.length - 1 ? <em>=</em> : null}
-        </span>
+      {items.map((item) => (
+        <div className="fc-eq-row" key={item.label}>
+          <span className="fc-eq-label">{item.label}</span>
+          <span className="fc-eq-value">{item.value}</span>
+        </div>
       ))}
-      {okText ? <span className="fc-badge-ok">✓ {okText}</span> : null}
+      {okText ? <div className="fc-eq-ok">✓ {okText}</div> : null}
     </div>
   );
 }
@@ -159,9 +164,7 @@ function KinematicsCard({ v }: { v: V }) {
   const aIn = centripetalAcceleration(r2, wEff);
   return (
     <>
-      <Equation>
-        v = rω <span className="fc-eq-dot">·</span> a<sub>c</sub> = rω²
-      </Equation>
+      <Equation tex={String.raw`v = r\omega,\qquad a_c = r\omega^2`} />
       {alphaMode ? (
         <div className="fc-chiprow">
           <span className="fc-chip">ω₀ = {f2(v.omega)} rad/s</span>
@@ -178,8 +181,8 @@ function KinematicsCard({ v }: { v: V }) {
         ]}
       />
       <Insight tone="good">
-        Same angular speed ω: halving the radius halves v and quarters a<sub>c</sub>.
-        {alphaMode ? " In α mode the values shown are at the selected trial time." : ""}
+        Same angular speed ω: halving the radius <b>halves both v and a<sub>c</sub></b> (because both v = rω and a<sub>c</sub> = rω² are linear in r at fixed ω).
+        {alphaMode ? " Values shown are at the selected trial time." : ""}
       </Insight>
       <div className="fc-chiprow">
         <span className="fc-chip">f = {f2(wEff / (2 * Math.PI))} rev/s</span>
@@ -193,7 +196,7 @@ function EnergyCard({ v }: { v: V }) {
   const ke = rotationalKineticEnergy(v.inertia, v.omega);
   return (
     <>
-      <Equation>KE<sub>rot</sub> = ½ I ω²</Equation>
+      <Equation tex={String.raw`KE_{\mathrm{rot}} = \tfrac{1}{2} I\omega^2`} />
       <Hero label="Rotational kinetic energy" value={f2(ke)} unit="J" />
       <CompareBars
         bars={[
@@ -212,7 +215,7 @@ function GyrationCard({ v }: { v: V }) {
   const check = v.mass * k * k;
   return (
     <>
-      <Equation>I = M K² <span className="fc-eq-dot">⇒</span> K = √(I/M)</Equation>
+      <Equation tex={String.raw`I = MK^2 \;\Rightarrow\; K = \sqrt{I/M}`} />
       <div className="fc-states">
         <StateCard tag="Input" title="Body">
           <Row label="Mass M" value={`${f2(v.mass)} kg`} />
@@ -235,9 +238,7 @@ function RodCard({ v }: { v: V }) {
   const active = end ? iE : iC;
   return (
     <>
-      <Equation>
-        I<sub>centre</sub> = ML²/12 <span className="fc-eq-dot">·</span> I<sub>end</sub> = ML²/3
-      </Equation>
+      <Equation tex={String.raw`I_{\mathrm{centre}} = \tfrac{ML^2}{12}, \qquad I_{\mathrm{end}} = \tfrac{ML^2}{3}`} />
       <CompareBars
         bars={[
           { label: "Centre pivot", value: iC, display: `${f3(iC)} kg·m²`, tone: "cyan" },
@@ -248,6 +249,10 @@ function RodCard({ v }: { v: V }) {
         {end ? "End axis active: " : "Centre axis active: "}
         I = {f3(active)} kg·m². The end value is exactly <b>4×</b> the centre value because mass lies farther from the axis.
       </Insight>
+      <div className="fc-chiprow">
+        <span className="fc-chip">Parallel axis: I<sub>end</sub> = I<sub>cm</sub> + M(L/2)²</span>
+        <span className="fc-chip">Perpendicular axis (lamina): I<sub>z</sub> = I<sub>x</sub> + I<sub>y</sub></span>
+      </div>
     </>
   );
 }
@@ -260,7 +265,7 @@ function TorqueCard({ v }: { v: V }) {
   const theta = 0.5 * alpha * v.time * v.time;
   return (
     <>
-      <Equation>τ = Iα <span className="fc-eq-dot">⇒</span> α = τ/I</Equation>
+      <Equation tex={String.raw`\tau = I\alpha \;\Rightarrow\; \alpha = \tau/I`} />
       <div className="fc-chiprow">
         <span className="fc-chip">α = {f2(alpha)} rad/s²</span>
         <span className="fc-chip">aₜ = αr = {f2(at)} m/s²</span>
@@ -284,15 +289,15 @@ function PowerCard({ v }: { v: V }) {
   const power = averageRotationalPower(work, v.time);
   return (
     <>
-      <Equation>W = τθ <span className="fc-eq-dot">·</span> P = W/t</Equation>
+      <Equation tex={String.raw`W = \tau\theta, \qquad P_{\mathrm{avg}} = W/t`} />
       <div className="fc-states">
         <StateCard tag="Angle" title="Displacement">
           <Row label="Degrees" value={`${f1(v.angle)}°`} />
           <Row label="Radians θ" value={`${f2(theta)} rad`} strong />
         </StateCard>
         <StateCard tag="Output" title="Work & power" current>
-          <Row label="Work W" value={`${f1(work)} J`} />
-          <Row label="Power P" value={`${f1(power)} W`} strong />
+          <Row label="Work W" value={`${f2(work)} J`} />
+          <Row label="Power P" value={`${f2(power)} W`} strong />
         </StateCard>
       </div>
       <Insight>Radians are dimensionless, so τ (N·m) × θ (rad) gives work in joules.</Insight>
@@ -306,7 +311,7 @@ function MomentumCard({ v }: { v: V }) {
   const direction = v.omega > 0 ? "⊙ out of page" : v.omega < 0 ? "⊗ into page" : "zero";
   return (
     <>
-      <Equation>L = Iω</Equation>
+      <Equation tex={String.raw`L = I\omega`} />
       <Hero label={`Angular momentum · ${direction}`} value={f2(l)} unit="kg·m²/s" />
       <div className="fc-chiprow">
         <span className="fc-chip">I = {f2(v.inertia)} kg·m²</span>
@@ -326,9 +331,7 @@ function TorqueChangeCard({ v }: { v: V }) {
   const torque = torqueFromAngularVelocityChange(v.inertia, v.initial, v.final, v.time);
   return (
     <>
-      <Equation>
-        τ = ΔL/Δt = I(ω₂−ω₁)/Δt
-      </Equation>
+      <Equation tex={String.raw`\tau = \frac{\Delta L}{\Delta t} = \frac{I(\omega_2-\omega_1)}{\Delta t}`} />
       <div className="fc-states">
         <StateCard tag="Before" title="ω₁">
           <Row label="Initial" value={`${f2(v.initial)} rad/s`} />
@@ -365,9 +368,7 @@ function ConservationCard({ v }: { v: V }) {
   const atReference = Math.abs(d2 - d1) < 0.001;
   return (
     <>
-      <Equation>
-        I₁ω₁ = I₂ω₂ = L
-      </Equation>
+      <Equation tex={String.raw`I_1\omega_1 = I_2\omega_2 = L`} />
       <div className="fc-states">
         <StateCard tag="State ① · reference" title="Arms / weights out">
           <Row label="d₁" value={`${f2(d1)} m`} />
@@ -382,8 +383,8 @@ function ConservationCard({ v }: { v: V }) {
       </div>
       <Equality
         items={[
-          { label: "I₁ω₁", value: f2(i1 * w1) },
-          { label: "I₂ω₂", value: f2(i2 * w2) },
+          { label: "I₁ω₁", value: `${f2(i1 * w1)} kg·m²/s` },
+          { label: "I₂ω₂", value: `${f2(i2 * w2)} kg·m²/s` },
         ]}
         okText="L conserved"
       />
@@ -418,7 +419,7 @@ export default function FormulaCard({
 }) {
   return (
     <div className="formula-panel formula-panel--rich">
-      <span>Physics relationship</span>
+      <span className="fc-panel-label">Physics relationship</span>
       {type === "kinematics" ? <KinematicsCard v={values} /> : null}
       {type === "energy" ? <EnergyCard v={values} /> : null}
       {type === "gyration" ? <GyrationCard v={values} /> : null}

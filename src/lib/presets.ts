@@ -13,6 +13,16 @@ export interface Preset {
 }
 
 export const PRESETS: Partial<Record<Simulation["type"], Preset[]>> = {
+  gyration: [
+    { name: "Default: M=3 kg, I=1.69", values: { mass: 3, inertia: 1.69 } },
+    { name: "Thin ring M=2 kg, R=0.6 m (I=0.72)", values: { mass: 2, inertia: 0.72 } },
+    { name: "Solid disc M=4 kg, R=0.5 m (I=0.50)", values: { mass: 4, inertia: 0.5 } },
+  ],
+  momentum: [
+    { name: "Default: I=3, ω=4", values: { inertia: 3, omega: 4 } },
+    { name: "Double ω → 8 (L doubles, KE ×4)", values: { inertia: 3, omega: 8 } },
+    { name: "Double I → 6 (L doubles, KE ×2)", values: { inertia: 6, omega: 4 } },
+  ],
   energy: [
     { name: "Textbook Ex.19c: rod 5 kg · 1 m · 12 rad/s", values: { inertia: 0.4, omega: 12 } },
     { name: "High-speed flywheel", values: { inertia: 1.7, omega: 15 } },

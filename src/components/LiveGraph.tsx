@@ -11,7 +11,9 @@ function niceTicks(min: number, max: number, count = 4): number[] {
   const step0 = (max - min) / count;
   const mag = 10 ** Math.floor(Math.log10(step0));
   const norm = step0 / mag;
-  const step = (norm >= 5 ? 10 : norm >= 2 ? 5 : norm >= 1 ? 2 : 1) * mag;
+  // Standard 1/2/5/10 nice-number rounding.
+  const nice = norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10;
+  const step = nice * mag;
   const start = Math.ceil(min / step) * step;
   const ticks: number[] = [];
   for (let t = start; t <= max + step * 0.001; t += step) ticks.push(Number(t.toFixed(6)));

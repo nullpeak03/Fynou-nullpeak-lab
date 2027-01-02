@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import SimulationLab from "@/components/SimulationLab";
+import RollingMotionPanel from "@/components/RollingMotionPanel";
 import { CHAPTER_ONE } from "@/lib/simulations";
+import { findByNumber } from "@/lib/curriculum";
 
 export function generateStaticParams() {
   return CHAPTER_ONE.map((sim) => ({ id: sim.id }));
@@ -41,14 +43,38 @@ export default async function SimulationPage({ params }: { params: Promise<{ id:
   const sim = CHAPTER_ONE.find((item) => item.id === id);
   if (!sim) notFound();
 
+  const location = findByNumber(id);
+
   return (
     <main className="lab-page">
       <nav className="lab-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/simulations">Rotational Dynamics</Link>
+        <Link href="/">FYNOU</Link>
         <span>/</span>
-        <b>{sim.id}</b>
+        <Link href="/curriculum">Grade 12 Physics</Link>
+        {location ? (
+          <>
+            <span>/</span>
+            <Link href={`/curriculum#unit-${location.unit.number}`}>
+              Unit {location.unit.number} · {location.unit.title}
+            </Link>
+            <span>/</span>
+            <Link href={`/curriculum#chapter-${location.chapter.number}`}>
+              Ch {location.chapter.number} · {location.chapter.title}
+            </Link>
+            <span>/</span>
+            <b>{sim.id}</b>
+          </>
+        ) : (
+          <>
+            <span>/</span>
+            <Link href="/simulations">Rotational Dynamics</Link>
+            <span>/</span>
+            <b>{sim.id}</b>
+          </>
+        )}
       </nav>
       <SimulationLab key={sim.id} sim={sim} />
+      {sim.id === "1.2" ? <RollingMotionPanel /> : null}
     </main>
   );
 }

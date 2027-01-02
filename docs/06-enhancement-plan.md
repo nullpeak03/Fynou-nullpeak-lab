@@ -75,3 +75,18 @@ Date: 2027-01-01 · Site: <https://fynou-nullpeak-lab.vercel.app/> (analysis bas
 3. Add Vercel Analytics + feedback widget (and where feedback is stored)?
 4. Reintroduce KaTeX and/or Three.js anywhere, or stay dependency-light SVG?
 5. Custom domain now or stay on `*.vercel.app` for the pilot?
+
+---
+
+## Decision log — Chapter 1 review fix pass (2027-01-02)
+
+Owner approved **P0 + P1 + P2 (everything)**, **KaTeX**, and **keep corrected 2D**.
+
+- The fast animated **SVG 2D** stages are the canonical Chapter 1 implementation;
+  the Three.js rotating-chair (1.7.3) is **deferred** as an optional future toggle.
+- KaTeX renders Formula Companion equations; numeric substitution stays in the
+  collapsible algebra block.
+- Full 6-tier curriculum tree shipped at `/curriculum` (Ch.1 live, Ch.2–25 marked
+  “Coming soon”); sim breadcrumbs show Unit → Chapter → subtopic.
+- Added CI (typecheck + physics tests + build), 1.3.1/1.7.1 presets, shared
+  `SimCard` thumbnails, and a rolling-motion incline enrichment panel on 1.2.
