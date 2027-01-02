@@ -287,6 +287,8 @@ function PowerCard({ v }: { v: V }) {
   const theta = (v.angle * Math.PI) / 180;
   const work = rotationalWork(v.torque, theta);
   const power = averageRotationalPower(work, v.time);
+  const workText = work >= 1000 ? `${f2(work / 1000)} kJ` : `${f2(work)} J`;
+  const powerText = power >= 1000 ? `${f2(power / 1000)} kW` : `${f2(power)} W`;
   return (
     <>
       <Equation tex={String.raw`W = \tau\theta, \qquad P_{\mathrm{avg}} = W/t`} />
@@ -296,8 +298,8 @@ function PowerCard({ v }: { v: V }) {
           <Row label="Radians θ" value={`${f2(theta)} rad`} strong />
         </StateCard>
         <StateCard tag="Output" title="Work & power" current>
-          <Row label="Work W" value={`${f2(work)} J`} />
-          <Row label="Power P" value={`${f2(power)} W`} strong />
+          <Row label="Work W" value={workText} />
+          <Row label="Power P" value={powerText} strong />
         </StateCard>
       </div>
       <Insight>Radians are dimensionless, so τ (N·m) × θ (rad) gives work in joules.</Insight>

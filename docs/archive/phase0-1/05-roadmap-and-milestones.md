@@ -20,3 +20,14 @@ Top risks: 186 fully-authored guided scripts (solo throughput) — mitigated
 by the single template; Three.js weight on low-end devices — lazy-load +
 2D default; contents-PDF vs CDC-textbook structure drift — map per chapter
 before building it.
+
+---
+
+## Update (2027-01-02, Chapter 1 review Round 2)
+
+The shipped Chapter 1 simulations are **animated SVG 2D** and this is the
+canonical MVP rendering choice for low-end phones and modest bandwidth.
+The earlier plan for a Three.js rotating-chair (1.7.3) is **deferred** as an
+optional future toggle; it is not required for Template v1 freeze. KaTeX was
+adopted for the Formula Companion. The current authoritative plan is
+`docs/06-enhancement-plan.md`.

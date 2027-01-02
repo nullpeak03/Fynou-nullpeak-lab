@@ -16,10 +16,14 @@ export default function SimCard({ sim, index }: { sim: Simulation; index: number
           <><div className="mini-rod" /><div className="mini-pivot" /></>
         ) : sim.type === "gyration" ? (
           <><div className="mini-circle" /><div className="mini-radius" /><i className="mini-mass" /></>
-        ) : sim.type === "momentum" || sim.type === "torque-change" ? (
+        ) : sim.type === "momentum" ? (
           <><div className="mini-wheel" /><i className="mini-arrow" /></>
+        ) : sim.type === "torque-change" ? (
+          <><div className="mini-wheel" /><i className="mini-arrow coral" /></>
         ) : sim.type === "power" ? (
           <><div className="mini-wheel" /><i className="mini-force" /></>
+        ) : sim.type === "torque" ? (
+          <><div className="mini-disc" /><i className="mini-point" /><i className="mini-force" /></>
         ) : sim.type === "energy" ? (
           <><div className="mini-wheel" /><div className="energy-bars"><i /><i /><i /></div></>
         ) : (

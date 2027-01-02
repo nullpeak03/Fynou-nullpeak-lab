@@ -56,7 +56,7 @@ function getRange(type: Simulation["type"], key: string) {
     energy: { inertia: [0.1, 5, 0.1], omega: [0, 20, 0.25] },
     gyration: { mass: [0.5, 20, 0.5], inertia: [0.01, 10, 0.01] },
     rod: { mass: [0.1, 10, 0.1] },
-    torque: { torque: [0, 50, 0.5], inertia: [0.1, 10, 0.1], radius: [0.1, 3, 0.1], time: [0.1, 10, 0.1] },
+    torque: { torque: [0, 50, 0.01], inertia: [0.01, 10, 0.01], radius: [0.1, 3, 0.1], time: [0.1, 10, 0.1] },
     power: { torque: [0, 5000, 1], angle: [0, 720, 10], time: [0.01, 20, 0.01] },
     momentum: { inertia: [0.1, 10, 0.1], omega: [-20, 20, 0.25] },
     "torque-change": { inertia: [0.1, 10, 0.1], initial: [-20, 20, 0.25], final: [-20, 20, 0.25], time: [0.1, 20, 0.1] },
@@ -173,9 +173,11 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
     if (sim.type === "energy") {
       const theta = angle(values.omega);
       const total = rotationalKineticEnergy(values.inertia, values.omega);
-      // Gauge-style scale: keep the current value clearly visible with headroom;
-      // the full KE-vs-ω relationship is shown in the live graph below.
-      const energyScaleMax = Math.max(50, total * 1.35);
+      // Strictly linear scale across the full control range (I ≤ 5 kg·m²,
+      // ω ≤ 20 rad/s → KE_max = ½·5·20² = 1000 J). Fill width is proportional.
+      const ENERGY_SCALE_MAX = 1000;
+      const energyTickX = [105, 177.5, 250, 322.5, 395];
+      const energyTickV = [0, 250, 500, 750, 1000];
       return <>
         <circle cx={cx} cy={cy} r="132" className="orbit-line" />
         <g className="spinning-disc" style={{ transform: `rotate(${theta * 180 / Math.PI}deg)` }}>
@@ -184,10 +186,13 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
           <circle cx={cx + 84} cy={cy} r="15" className="moving-mass" /><circle cx={cx} cy={cy} r="16" className="flywheel-hub" />
         </g>
         {label(250, 70, `Rotating flywheel · ω = ${values.omega.toFixed(2)} rad/s`)}
-        <rect x="105" y="345" width="290" height="12" rx="6" className="energy-track" />
-        <rect x="105" y="345" width={Math.max(3, Math.min(290, (290 * total) / energyScaleMax))} height="12" rx="6" className="energy-total" />
-        {label(250, 375, `Rotational kinetic energy = ${total.toFixed(2)} J`)}
-        {label(250, 402, "Energy scale: 0–1000 J  ·  KE increases with ω²", "#9fb3c3")}
+        <rect x="105" y="342" width="290" height="12" rx="6" className="energy-track" />
+        <rect x="105" y="342" width={Math.min(290, (290 * total) / ENERGY_SCALE_MAX)} height="12" rx="6" className="energy-total" />
+        {energyTickV.map((tv, i) => (
+          <text key={tv} x={energyTickX[i]} y="368" textAnchor="middle" fontSize="10" fill="#7d93a6">{tv}</text>
+        ))}
+        {label(250, 392, `Rotational kinetic energy = ${total.toFixed(2)} J`)}
+        {label(250, 416, "Linear scale 0–1000 J across all slider ranges · KE ∝ ω²", "#9fb3c3")}
       </>;
     }
     if (sim.type === "gyration") {
@@ -205,9 +210,9 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
       </>;
     }
     if (sim.type === "rod") {
-      const end = values.axis > 0.5, pivot = end ? 105 : cx;
+      const end = values.axis > 0.5, pivot = end ? 72 : cx;
       const theta = angle(0.65) * 180 / Math.PI;
-      const rodLength = values.length * 60;
+      const rodLength = Math.max(72, Math.min(372, values.length * 120));
       const rodStart = end ? pivot : pivot - rodLength / 2;
       const inertia = rodMomentOfInertia(values.mass, values.length, end ? "end" : "centre");
       return <>
@@ -341,9 +346,9 @@ function Stage({ sim, values, time }: { sim: Simulation; values: Values; time: n
     >
       <defs>
         <radialGradient id="stage-background"><stop offset="0" stopColor="#173657" /><stop offset="1" stopColor="#091525" /></radialGradient>
-        <marker id="arrow-velocity" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#64dfb4" /></marker>
-        <marker id="arrow-acceleration" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#f18b82" /></marker>
-        <marker id="arrow-torque" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L11,6 L0,12 Z" fill="#f18b82" /></marker>
+        <marker id="arrow-velocity" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#64dfb4" /></marker>
+        <marker id="arrow-acceleration" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#f18b82" /></marker>
+        <marker id="arrow-torque" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#f18b82" /></marker>
       </defs>
       <rect width="500" height="440" fill="url(#stage-background)" /><path d="M0 360 H500" className="stage-ground" />
       {content}

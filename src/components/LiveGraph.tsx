@@ -51,6 +51,8 @@ export default function LiveGraph({ graph }: { graph: GraphModel }) {
 
   const xTicks = niceTicks(xMin, xMax, 5);
   const yTicks = niceTicks(yLo, yHi, 4);
+  const xStep = xTicks.length > 1 ? xTicks[1] - xTicks[0] : 1;
+  const xDecimals = xStep > 0 && xStep < 1 ? 1 : 0;
   const zeroY = yLo < 0 && yHi > 0 ? sy(0) : null;
 
   return (
@@ -77,7 +79,7 @@ export default function LiveGraph({ graph }: { graph: GraphModel }) {
           <g key={`x-${t}`}>
             <line className="graph-grid" x1={sx(t)} x2={sx(t)} y1={PAD.t} y2={PAD.t + innerH} />
             <text className="graph-label" x={sx(t)} y={H - PAD.b + 16} textAnchor="middle">
-              {fmt(t)}
+              {t.toFixed(xDecimals)}
             </text>
           </g>
         ))}

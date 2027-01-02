@@ -73,7 +73,8 @@ button { cursor: pointer; }
 .preview-index { position:absolute; right:14px; top:12px; width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;color:#91bacd;font-size:10px;font-weight:800; }
 .card-body { padding: 20px 22px 22px; }.simulation-id { color: var(--cyan-strong); font-size: 11px; font-weight: 900; letter-spacing:.12em; }.card-body h3 { margin:7px 0 8px;font-size:19px;letter-spacing:-.02em; }.card-body p { min-height:42px;margin:0;color:#718195;font-size:13px;line-height:1.55; }.formula { margin-top:16px;border-top:1px solid #edf1f5;padding-top:13px;color:#31516a;font-family:Georgia,serif;font-size:14px;font-weight:700; }
 .mini-disc,.mini-wheel,.mini-circle { position:absolute;width:150px;height:150px;border:2px solid #4e839c;border-radius:50%;left:50%;top:54%;transform:translate(-50%,-50%); }.mini-point { position:absolute;width:18px;height:18px;border-radius:50%;background:#67e8f9;left:62%;top:34%;box-shadow:0 0 18px #67e8f9; }.mini-vector { position:absolute;width:80px;height:3px;background:#64dfb4;left:62%;top:47%;transform:rotate(-35deg); }
-.mini-wheel { width:126px;height:126px;border:12px solid #7393a7; }.mini-arrow { position:absolute;width:90px;height:4px;background:#64dfb4;left:55%;top:47%;transform:rotate(-22deg); }.mini-force { position:absolute;width:110px;height:5px;background:#ef767a;left:45%;top:67%;transform:rotate(-22deg); }
+.mini-wheel { width:126px;height:126px;border:12px solid #7393a7; }.mini-arrow { position:absolute;width:90px;height:4px;background:#64dfb4;left:55%;top:47%;transform:rotate(-22deg); }
+.mini-arrow.coral { background:#ef767a; transform:rotate(24deg); }.mini-force { position:absolute;width:110px;height:5px;background:#ef767a;left:45%;top:67%;transform:rotate(-22deg); }
 .mini-rod { position:absolute;width:270px;height:22px;background:linear-gradient(#d1a274,#88603e);border:2px solid #e2b98f;border-radius:12px;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-8deg); }.mini-pivot { position:absolute;width:22px;height:22px;border-radius:50%;background:#67e8f9;left:50%;top:55%;transform:translate(-50%,-50%); }
 .mini-circle { width:120px;height:120px;border-style:dashed; }.mini-radius { position:absolute;width:62px;height:3px;background:#67e8f9;left:50%;top:54%; }.mini-mass { position:absolute;width:36px;height:36px;border-radius:50%;background:#f59e0b;left:63%;top:48%; }
 .energy-bars { position:absolute;width:130px;height:100px;right:18%;bottom:18%;display:flex;align-items:flex-end;gap:8px }.energy-bars i { width:18px;background:#64dfb4 }.energy-bars i:nth-child(1){height:70%}.energy-bars i:nth-child(2){height:35%;background:#f59e0b}.energy-bars i:nth-child(3){height:90%;background:#67e8f9}
@@ -483,7 +484,9 @@ button { cursor: pointer; }
 .control-button svg { width: 12px; height: 12px; flex: none; }
 .readout-card strong { overflow-wrap: anywhere; }
 .fc-kv > span { min-width: 0; }
-.fc-kv b { white-space: normal; }
+.fc-kv b { white-space: nowrap; }
+.fc-state .fc-kv { font-size: 10.5px; padding: 4px 0; }
+.fc-state .fc-kv b { font-size: 11px; }
 .fc-equation .katex { font-size: 1.04em; }
 .fc-equation .katex-display { margin: 0; }
 
